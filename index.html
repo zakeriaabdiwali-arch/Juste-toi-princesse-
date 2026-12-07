@@ -309,6 +309,19 @@ async function deconnecter() {
 db.auth.getSession().then(({data}) => {
  if(data.session) ouvrir(data.session.user);
 });
+db.channel("conversation-privee")
+.on(
+ "postgres_changes",
+ {
+  event: "INSERT",
+  schema: "public",
+  table: "messages"
+ },
+ () => {
+  if(utilisateur) charger();
+ }
+)
+.subscribe();
 </script>
 
 </body>
