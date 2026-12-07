@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,147 +9,305 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+* { box-sizing: border-box; }
 body {
-  background: #080808;
-  color: #d4af37;
-  font-family: Georgia, serif;
-  text-align: center;
-  padding: 25px;
+ background: #100e12;
+ color: #e5c77b;
+ font-family: Georgia, serif;
+ text-align: center;
+ padding: 25px;
+ margin: 0;
 }
-h1 {
-  margin-top: 60px;
-  font-size: 32px;
+h1 { font-size: 32px; }
+.card {
+ background: #1d1920;
+ border: 1px solid #705b35;
+ border-radius: 18px;
+ padding: 22px;
+ margin: 18px auto;
+ max-width: 500px;
 }
-input, button {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  max-width: 350px;
-  margin: 15px auto;
-  padding: 15px;
-  border: 1px solid #d4af37;
-  border-radius: 12px;
-  font-size: 16px;
-}
-input {
-  background: #151515;
-  color: white;
+input, textarea, select {
+ width: 100%;
+ padding: 14px;
+ margin: 8px 0;
+ border: 1px solid #705b35;
+ border-radius: 10px;
+ background: #100e12;
+ color: white;
+ font-size: 16px;
 }
 button {
-  background: #d4af37;
-  color: black;
-  cursor: pointer;
+ background: #d4af37;
+ color: #100e12;
+ border: none;
+ padding: 14px;
+ border-radius: 10px;
+ width: 100%;
+ margin-top: 10px;
+ font-weight: bold;
+ font-size: 16px;
+ cursor: pointer;
 }
-.carte {
-  background: #151515;
-  border: 1px solid #665528;
-  border-radius: 18px;
-  padding: 20px;
-  margin: 20px auto;
-  max-width: 350px;
-  white-space: pre-wrap;
-}
-#espace {
-  display: none;
-}
+[hidden] { display: none !important; }
+p { line-height: 1.6; white-space: pre-wrap; }
 </style>
 </head>
 
 <body>
 
-<h1>Juste toi, princesse ❤️</h1>
-<p>Un univers créé rien que pour toi.</p>
+<h1>♛</h1>
+<h1>Juste toi, princesse</h1>
+<p>Un univers exclusivement réservé à toi.</p>
 
-<div id="connexion">
-  <input id="email" type="email"
-  placeholder="Adresse e-mail">
+<section id="connexion" class="card">
+<h2>Notre espace privé</h2>
+<input id="email" type="email"
+ placeholder="Adresse e-mail">
+<input id="password" type="password"
+ placeholder="Mot de passe">
+<button onclick="connecter()">Entrer dans notre univers</button>
+</section>
 
-  <input id="password" type="password"
-  placeholder="Mot de passe">
+<main id="espace" hidden>
 
-  <button onclick="connecter()">
-    Entrer dans notre univers
-  </button>
-</div>
+<h2 id="bienvenue"></h2>
 
-<p id="statut"></p>
+<section id="admin" class="card" hidden>
+<h2>⚙ Administration</h2>
 
-<div id="espace">
-  <h2>Bienvenue dans notre univers</h2>
-  <div id="contenu"></div>
+<select id="categorie">
+<option value="message">Message du jour</option>
+<option value="vocal">Message vocal</option>
+<option value="surprise">Surprise</option>
+<option value="souvenir">Souvenir</option>
+<option value="evenement">Événement</option>
+</select>
 
-  <button onclick="deconnecter()">
-    Déconnexion
-  </button>
-</div>
+<input id="titre" placeholder="Titre">
+<textarea id="contenu" placeholder="Ton contenu"></textarea>
+<input id="media" placeholder="Lien photo ou audio HTTPS">
+<input id="date" type="datetime-local">
+
+<button onclick="publier()">Publier ❤️</button>
+</section>
+
+<section id="publications"></section>
+
+<section class="card">
+<h2>💌 Notre messagerie</h2>
+<div id="conversation"></div>
+<textarea id="message" placeholder="Écris ton message..."></textarea>
+<button onclick="envoyer()">Envoyer</button>
+<button onclick="charger()">Actualiser</button>
+</section>
+
+<button onclick="deconnecter()">Déconnexion</button>
+
+</main>
+
+<p id="statut" role="status"></p>
 
 <script>
-const client = window.supabase.createClient(
-  "https://gwefnewhvfdlbmlwgzhg.supabase.co",
-  "sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ"
+const db = supabase.createClient(
+ "https://gwefnewhvfdlbmlwgzhg.supabase.co",
+ "sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ"
 );
 
-async function connecter() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+const ADMIN = "01029cf4-6ad8-4891-b1d9-03aae3054021";
+const PRINCESSE = "673590b8-87f5-44d8-80b1-78bee5ba37f2";
 
-  const { error } = await client.auth.signInWithPassword({
-    email, password
-  });
+const el = id => document.getElementById(id);
+let utilisateur = null;
 
-  if (error) {
-    document.getElementById("statut").textContent =
-      "Connexion impossible : " + error.message;
-    return;
-  }
-
-  afficher();
+function statut(texte) {
+ el("statut").textContent = texte;
 }
 
-async function afficher() {
-  document.getElementById("connexion").style.display = "none";
-  document.getElementById("espace").style.display = "block";
-  document.getElementById("statut").textContent = "";
+async function connecter() {
+ const {data, error} = await db.auth.signInWithPassword({
+  email: el("email").value.trim(),
+  password: el("password").value
+ });
+ if(error) {
+  statut("Connexion impossible : " + error.message);
+  return;
+ }
+ el("password").value = "";
+ await ouvrir(data.user);
+}
 
-  const { data, error } = await client
-    .from("princesse")
-    .select("titre, contenu")
-    .eq("actif", true);
+async function ouvrir(user) {
+ if(!user || ![ADMIN, PRINCESSE].includes(user.id)) {
+  await db.auth.signOut();
+  statut("Accès non autorisé.");
+  return;
+ }
+ utilisateur = user;
+ el("connexion").hidden = true;
+ el("espace").hidden = false;
+ el("admin").hidden = user.id !== ADMIN;
+ el("bienvenue").textContent = user.id === ADMIN
+  ? "Espace administrateur"
+  : "Bienvenue, ma princesse ❤️";
+ statut("");
+ await charger();
+}
 
-  const zone = document.getElementById("contenu");
-  zone.replaceChildren();
+async function charger() {
+ if(!utilisateur) return;
 
-  if (error) {
-    zone.textContent = error.message;
-    return;
+ const {data, error} = await db
+  .from("princesse")
+  .select("*")
+  .order("created_at", {ascending:false});
+
+ if(error) {
+  statut(error.message);
+  return;
+ }
+
+ el("publications").replaceChildren();
+
+ for(const item of data) {
+  const bloc = document.createElement("article");
+  bloc.className = "card";
+
+  const titre = document.createElement("h2");
+  titre.textContent = item.titre;
+  bloc.appendChild(titre);
+
+  const texte = document.createElement("p");
+  texte.textContent = item.contenu || "";
+  bloc.appendChild(texte);
+
+  if(item.date_evenement) {
+   const date = document.createElement("p");
+   date.textContent = new Date(
+    item.date_evenement
+   ).toLocaleString("fr-CH");
+   bloc.appendChild(date);
   }
 
-  for (const item of data) {
-    const carte = document.createElement("div");
-    carte.className = "carte";
-
-    const titre = document.createElement("h3");
-    titre.textContent = item.titre;
-
-    const texte = document.createElement("p");
-    texte.textContent = item.contenu;
-
-    carte.append(titre, texte);
-    zone.appendChild(carte);
+  if(item.media_url) {
+   try {
+    const url = new URL(item.media_url);
+    if(url.protocol === "https:") {
+     const lien = document.createElement("a");
+     lien.href = url.href;
+     lien.textContent = "Ouvrir le média ❤️";
+     lien.style.color = "#e5c77b";
+     lien.target = "_blank";
+     lien.rel = "noopener noreferrer";
+     bloc.appendChild(lien);
+    }
+   } catch {}
   }
 
-  if (!data.length) {
-    zone.textContent = "Aucun contenu disponible.";
+  if(utilisateur.id === ADMIN) {
+   const bouton = document.createElement("button");
+   bouton.textContent = "Supprimer";
+   bouton.onclick = () => supprimer(item.id);
+   bloc.appendChild(bouton);
   }
+
+  el("publications").appendChild(bloc);
+ }
+
+ const resultat = await db.from("messages")
+  .select("*")
+  .order("created_at", {ascending:true});
+
+ if(resultat.error) {
+  statut(resultat.error.message);
+  return;
+ }
+
+ el("conversation").replaceChildren();
+
+ for(const m of resultat.data) {
+  const p = document.createElement("p");
+  p.textContent =
+   (m.auteur === utilisateur.id ? "Moi" : "Mon amour")
+   + " : " + m.message;
+  el("conversation").appendChild(p);
+ }
+}
+
+async function publier() {
+ if(!utilisateur || utilisateur.id !== ADMIN) return;
+
+ if(!el("titre").value.trim()) {
+  statut("Ajoute un titre.");
+  return;
+ }
+
+ const {error} = await db.from("princesse").insert({
+  categorie: el("categorie").value,
+  titre: el("titre").value,
+  contenu: el("contenu").value,
+  media_url: el("media").value || null,
+  date_evenement: el("date").value
+   ? new Date(el("date").value).toISOString()
+   : null,
+  actif: true
+ });
+
+ if(error) {
+  statut(error.message);
+  return;
+ }
+
+ ["titre","contenu","media","date"].forEach(
+  id => el(id).value = ""
+ );
+
+ statut("Publication envoyée ❤️");
+ await charger();
+}
+
+async function supprimer(id) {
+ if(!utilisateur || utilisateur.id !== ADMIN) return;
+ if(!confirm("Supprimer cette publication ?")) return;
+
+ const {error} = await db.from("princesse")
+  .delete().eq("id", id);
+
+ if(error) statut(error.message);
+ else await charger();
+}
+
+async function envoyer() {
+ if(!utilisateur) return;
+
+ const message = el("message").value.trim();
+ if(!message) return;
+
+ const {error} = await db.from("messages").insert({
+  auteur: utilisateur.id,
+  message: message
+ });
+
+ if(error) {
+  statut(error.message);
+  return;
+ }
+
+ el("message").value = "";
+ await charger();
 }
 
 async function deconnecter() {
-  await client.auth.signOut();
-  location.reload();
+ const {error} = await db.auth.signOut();
+ if(error) {
+  statut(error.message);
+  return;
+ }
+ location.reload();
 }
 
-client.auth.getSession().then(({ data }) => {
-  if (data.session) afficher();
+db.auth.getSession().then(({data}) => {
+ if(data.session) ouvrir(data.session.user);
 });
 </script>
 
