@@ -7,8 +7,58 @@
 <title>Juste toi, princesse</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
+#conversation {
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ max-height: 420px;
+ overflow-y: auto;
+ padding: 12px 0;
+}
+
+.bulle {
+ max-width: 80%;
+ padding: 12px 15px;
+ border-radius: 18px;
+ text-align: left;
+ overflow-wrap: anywhere;
+}
+
+.bulle.moi {
+ align-self: flex-end;
+ background: #d4af37;
+ color: #100e12;
+ border-bottom-right-radius: 4px;
+}
+
+.bulle.recu {
+ align-self: flex-start;
+ background: #302832;
+ color: #e5c77b;
+ border-bottom-left-radius: 4px;
+}
+
+.bulle p {
+ margin: 0;
+ font-size: 16px;
+}
+
+.heure {
+ display: block;
+ font-size: 10px;
+ opacity: 0.7;
+ text-align: right;
+ margin-top: 6px;
+}
+
+.jour {
+ text-align: center;
+ font-size: 12px;
+ opacity: 0.7;
+ margin: 10px 0;
+}
+
 * { box-sizing: border-box; }
 body {
  background: #100e12;
@@ -223,15 +273,46 @@ async function charger() {
   return;
  }
 
- el("conversation").replaceChildren();
+const conversation = el("conversation");
+conversation.replaceChildren();
 
- for(const m of resultat.data) {
-  const p = document.createElement("p");
-  p.textContent =
-   (m.auteur === utilisateur.id ? "Moi" : "Mon amour")
-   + " : " + m.message;
-  el("conversation").appendChild(p);
+let dernierJour = "";
+
+for(const m of resultat.data) {
+
+ const date = new Date(m.created_at);
+ const jour = date.toLocaleDateString("fr-CH");
+
+ if(jour !== dernierJour) {
+  const separation = document.createElement("div");
+  separation.className = "jour";
+  separation.textContent = jour;
+  conversation.appendChild(separation);
+  dernierJour = jour;
  }
+
+ const bulle = document.createElement("div");
+
+ bulle.className = m.auteur === utilisateur.id
+  ? "bulle moi"
+  : "bulle recu";
+
+ const texte = document.createElement("p");
+ texte.textContent = m.message;
+
+ const heure = document.createElement("span");
+ heure.className = "heure";
+ heure.textContent = date.toLocaleTimeString(
+  "fr-CH",
+  {hour:"2-digit", minute:"2-digit"}
+ );
+
+ bulle.appendChild(texte);
+ bulle.appendChild(heure);
+ conversation.appendChild(bulle);
+}
+
+conversation.scrollTop = conversation.scrollHeight;
 }
 
 async function publier() {
