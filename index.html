@@ -138,7 +138,15 @@ p { line-height: 1.6; white-space: pre-wrap; }
 <textarea id="contenu" placeholder="Ton contenu"></textarea>
 <input id="media" placeholder="Lien photo ou audio HTTPS">
 <input id="date" type="datetime-local">
+<label for="deblocage">
+🔒 Date et heure de dévoilement
+</label>
 
+<input id="deblocage" type="datetime-local">
+
+<p style="font-size:12px; opacity:0.7;">
+Laisse vide pour publier immédiatement.
+</p>
 <button onclick="publier()">Publier ❤️</button>
 </section>
 
@@ -330,7 +338,9 @@ async function publier() {
   media_url: el("media").value || null,
   date_evenement: el("date").value
    ? new Date(el("date").value).toISOString()
-   : null,
+   : null,date_deblocage: el("deblocage").value
+ ? new Date(el("deblocage").value).toISOString()
+ : null,
   actif: true
  });
 
@@ -339,7 +349,7 @@ async function publier() {
   return;
  }
 
- ["titre","contenu","media","date"].forEach(
+["titre","contenu","media","date","deblocage"].forEach(
   id => el(id).value = ""
  );
 
