@@ -1,12 +1,156 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juste toi, princesse</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body {
+  background: #080808;
+  color: #d4af37;
+  font-family: Georgia, serif;
+  text-align: center;
+  padding: 25px;
+}
+h1 {
+  margin-top: 60px;
+  font-size: 32px;
+}
+input, button {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  margin: 15px auto;
+  padding: 15px;
+  border: 1px solid #d4af37;
+  border-radius: 12px;
+  font-size: 16px;
+}
+input {
+  background: #151515;
+  color: white;
+}
+button {
+  background: #d4af37;
+  color: black;
+  cursor: pointer;
+}
+.carte {
+  background: #151515;
+  border: 1px solid #665528;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 350px;
+  white-space: pre-wrap;
+}
+#espace {
+  display: none;
+}
+</style>
 </head>
-<body style="background:black;color:gold;text-align:center;padding:50px;">
+
+<body>
+
 <h1>Juste toi, princesse ❤️</h1>
 <p>Un univers créé rien que pour toi.</p>
+
+<div id="connexion">
+  <input id="email" type="email"
+  placeholder="Adresse e-mail">
+
+  <input id="password" type="password"
+  placeholder="Mot de passe">
+
+  <button onclick="connecter()">
+    Entrer dans notre univers
+  </button>
+</div>
+
+<p id="statut"></p>
+
+<div id="espace">
+  <h2>Bienvenue dans notre univers</h2>
+  <div id="contenu"></div>
+
+  <button onclick="deconnecter()">
+    Déconnexion
+  </button>
+</div>
+
+<script>
+const client = window.supabase.createClient(
+  "https://gwefnewhvfdlbmlwgzhg.supabase.co",
+  "sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ"
+);
+
+async function connecter() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await client.auth.signInWithPassword({
+    email, password
+  });
+
+  if (error) {
+    document.getElementById("statut").textContent =
+      "Connexion impossible : " + error.message;
+    return;
+  }
+
+  afficher();
+}
+
+async function afficher() {
+  document.getElementById("connexion").style.display = "none";
+  document.getElementById("espace").style.display = "block";
+  document.getElementById("statut").textContent = "";
+
+  const { data, error } = await client
+    .from("princesse")
+    .select("titre, contenu")
+    .eq("actif", true);
+
+  const zone = document.getElementById("contenu");
+  zone.replaceChildren();
+
+  if (error) {
+    zone.textContent = error.message;
+    return;
+  }
+
+  for (const item of data) {
+    const carte = document.createElement("div");
+    carte.className = "carte";
+
+    const titre = document.createElement("h3");
+    titre.textContent = item.titre;
+
+    const texte = document.createElement("p");
+    texte.textContent = item.contenu;
+
+    carte.append(titre, texte);
+    zone.appendChild(carte);
+  }
+
+  if (!data.length) {
+    zone.textContent = "Aucun contenu disponible.";
+  }
+}
+
+async function deconnecter() {
+  await client.auth.signOut();
+  location.reload();
+}
+
+client.auth.getSession().then(({ data }) => {
+  if (data.session) afficher();
+});
+</script>
+
 </body>
 </html>
