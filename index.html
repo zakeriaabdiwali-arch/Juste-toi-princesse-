@@ -584,7 +584,118 @@ el("categorie").addEventListener("change", adapterFormulaire);
 
 adapterFormulaire();
 </script>
+<section id="monCompte" class="card" hidden>
 
+  <h2>👑 Mon compte</h2>
+
+  <details>
+    <summary>Modifier mes identifiants</summary>
+
+    <h3>Adresse e-mail</h3>
+
+    <input id="nouvelEmail"
+      type="email"
+      placeholder="Nouvelle adresse e-mail">
+
+    <button onclick="modifierEmail()">
+      Modifier mon adresse e-mail
+    </button>
+
+    <h3>Mot de passe</h3>
+
+    <input id="nouveauMdp"
+      type="password"
+      autocomplete="new-password"
+      placeholder="Nouveau mot de passe">
+
+    <input id="confirmationMdp"
+      type="password"
+      autocomplete="new-password"
+      placeholder="Confirmer le mot de passe">
+
+    <button onclick="modifierMdp()">
+      Modifier mon mot de passe
+    </button>
+
+    <p id="statutCompte" role="status"></p>
+
+  </details>
+
+</section>
+
+<script>
+
+const compte = document.getElementById("monCompte");
+
+document.getElementById("espace").appendChild(compte);
+
+compte.hidden = false;
+
+async function modifierEmail() {
+
+  const email = document.getElementById(
+    "nouvelEmail"
+  ).value.trim();
+
+  const info = document.getElementById(
+    "statutCompte"
+  );
+
+  if (!email || !email.includes("@")) {
+    info.textContent = "Adresse e-mail invalide.";
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({
+    email: email
+  });
+
+  info.textContent = error
+    ? error.message
+    : "Vérifie tes e-mails pour confirmer le changement.";
+
+}
+
+async function modifierMdp() {
+
+  const mdp = document.getElementById(
+    "nouveauMdp"
+  ).value;
+
+  const confirmation = document.getElementById(
+    "confirmationMdp"
+  ).value;
+
+  const info = document.getElementById(
+    "statutCompte"
+  );
+
+  if (mdp.length < 8) {
+    info.textContent = "Minimum 8 caractères.";
+    return;
+  }
+
+  if (mdp !== confirmation) {
+    info.textContent = "Les mots de passe ne correspondent pas.";
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({
+    password: mdp
+  });
+
+  info.textContent = error
+    ? error.message
+    : "Mot de passe modifié avec succès.";
+
+  if (!error) {
+    document.getElementById("nouveauMdp").value = "";
+    document.getElementById("confirmationMdp").value = "";
+  }
+
+}
+
+</script>
 </body>
 </html>
 
