@@ -152,13 +152,7 @@ Laisse vide pour publier immédiatement.
 
 <section id="publications"></section>
 
-<section class="card">
-<h2>💌 Notre messagerie</h2>
-<div id="conversation"></div>
-<textarea id="message" placeholder="Écris ton message..."></textarea>
-<button onclick="envoyer()">Envoyer</button>
-<button onclick="charger()">Actualiser</button>
-</section>
+
 
 <button onclick="deconnecter()">Déconnexion</button>
 
@@ -333,55 +327,7 @@ if (
   el("publications").appendChild(bloc);
  }
 
- const resultat = await db.from("messages")
-  .select("*")
-  .order("created_at", {ascending:true});
-
- if(resultat.error) {
-  statut(resultat.error.message);
-  return;
- }
-
-const conversation = el("conversation");
-conversation.replaceChildren();
-
-let dernierJour = "";
-
-for(const m of resultat.data) {
-
- const date = new Date(m.created_at);
- const jour = date.toLocaleDateString("fr-CH");
-
- if(jour !== dernierJour) {
-  const separation = document.createElement("div");
-  separation.className = "jour";
-  separation.textContent = jour;
-  conversation.appendChild(separation);
-  dernierJour = jour;
- }
-
- const bulle = document.createElement("div");
-
- bulle.className = m.auteur === utilisateur.id
-  ? "bulle moi"
-  : "bulle recu";
-
- const texte = document.createElement("p");
- texte.textContent = m.message;
-
- const heure = document.createElement("span");
- heure.className = "heure";
- heure.textContent = date.toLocaleTimeString(
-  "fr-CH",
-  {hour:"2-digit", minute:"2-digit"}
- );
-
- bulle.appendChild(texte);
- bulle.appendChild(heure);
- conversation.appendChild(bulle);
-}
-
-conversation.scrollTop = conversation.scrollHeight;
+ 
 }
 
 async function publier() {
@@ -429,51 +375,23 @@ async function supprimer(id) {
  else await charger();
 }
 
-async function envoyer() {
- if(!utilisateur) return;
-
- const message = el("message").value.trim();
- if(!message) return;
-
- const {error} = await db.from("messages").insert({
-  auteur: utilisateur.id,
-  message: message
- });
-
- if(error) {
-  statut(error.message);
-  return;
- }
-
- el("message").value = "";
- await charger();
-}
 
 async function deconnecter() {
- const {error} = await db.auth.signOut();
- if(error) {
-  statut(error.message);
-  return;
- }
- location.reload();
+  const {error} = await db.auth.signOut();
+  if(error) {
+    statut(error.message);
+    return;
+  }
+  location.reload();
 }
 
 db.auth.getSession().then(({data}) => {
- if(data.session) ouvrir(data.session.user);
+  if(data.session) ouvrir(data.session.user);
 });
-db.channel("conversation-privee")
-.on(
- "postgres_changes",
- {
-  event: "INSERT",
-  schema: "public",
-  table: "messages"
- },
- () => {
-  if(utilisateur) charger();
- }
-)
-.subscribe();
+
+  
+
+
 </script>
 
 </body>
