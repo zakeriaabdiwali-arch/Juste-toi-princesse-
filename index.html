@@ -126,25 +126,33 @@ p { line-height: 1.6; white-space: pre-wrap; }
 <section id="admin" class="card" hidden>
 <h2>⚙ Administration</h2>
 
-<select id="categorie">
+<select id="categorie" onchange="adapterFormulaire()">
   <option value="message">❤️ Message d'amour</option>
   <option value="surprise">🎁 Surprise programmée</option>
   <option value="evenement">📅 Notre prochain rendez-vous</option>
 </select>
 
 <input id="titre" placeholder="Titre">
-<textarea id="contenu" placeholder="Ton contenu"></textarea>
-<input id="media" placeholder="Lien photo ou audio HTTPS">
-<input id="date" type="datetime-local">
-<label for="deblocage">
-🔒 Date et heure de dévoilement
-</label>
 
-<input id="deblocage" type="datetime-local">
+<textarea id="contenu" placeholder="Ton petit mot..."></textarea>
 
-<p style="font-size:12px; opacity:0.7;">
-Laisse vide pour publier immédiatement.
-</p>
+<details>
+  <summary>📎 Ajouter un média (facultatif)</summary>
+  <input id="media" placeholder="Lien photo ou vidéo">
+</details>
+
+<div id="champDate" style="display:none;">
+  <label>📅 Date et heure du rendez-vous</label>
+  <input id="date" type="datetime-local">
+</div>
+
+<div id="champDeblocage" style="display:none;">
+  <label>🔒 Date et heure de dévoilement</label>
+  <input id="deblocage" type="datetime-local">
+  <p style="font-size:12px; opacity:0.7;">
+    Laisse vide pour publier immédiatement.
+  </p>
+</div>
 <button onclick="publier()">Publier ❤️</button>
 
 <hr style="opacity:0.2; margin:25px 0;">
@@ -461,6 +469,27 @@ async function penserAToi() {
   statut("Pensée envoyée avec amour ❤️");
   await charger();
 }
+function adapterFormulaire() {
+  const categorie = el("categorie").value;
+
+  el("champDate").style.display =
+    categorie === "evenement" ? "block" : "none";
+
+  el("champDeblocage").style.display =
+    categorie === "surprise" ? "block" : "none";
+
+  if (categorie !== "evenement") {
+    el("date").value = "";
+  }
+
+  if (categorie !== "surprise") {
+    el("deblocage").value = "";
+  }
+}
+
+el("categorie").addEventListener("change", adapterFormulaire);
+
+adapterFormulaire();
 </script>
 
 </body>
