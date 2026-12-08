@@ -101,6 +101,99 @@ button {
 }
 [hidden] { display: none !important; }
 p { line-height: 1.6; white-space: pre-wrap; }
+/* THEME BORDEAUX & OR */
+body {
+  background: radial-gradient(
+    ellipse at top,
+    #591e35 0%,
+    #310e1b 45%,
+    #190910 100%
+  );
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: #fff0df;
+}
+
+h1, h2, h3 {
+  color: #e7bf83;
+  font-family: Georgia, serif;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+
+h1 {
+  text-shadow: 0 0 25px #e7bf8350;
+}
+
+.card, article {
+  background: linear-gradient(
+    145deg, #4c1b2c, #35101f
+  );
+  border: 1px solid #e7bf8340;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px #00000035;
+}
+
+button {
+  background: linear-gradient(
+    135deg, #f5dfb0, #c69a55
+  );
+  color: #310e1b;
+  border-radius: 30px;
+  padding: 15px;
+  box-shadow: 0 4px 18px #e7bf8325;
+  transition: transform 0.2s,
+    box-shadow 0.2s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+input, textarea, select {
+  background: #260d18;
+  color: #fff0df;
+  border: 1px solid #e7bf8350;
+  border-radius: 15px;
+}
+
+input:focus, textarea:focus,
+select:focus {
+  outline: 2px solid #e7bf83;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #c9a5b3;
+}
+
+a {
+  color: #e7bf83;
+}
+
+@keyframes apparitionRoyale {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card, article {
+  animation: apparitionRoyale 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, article {
+    animation: none;
+  }
+  button {
+    transition: none;
+  }
+}
 </style>
 </head>
 
