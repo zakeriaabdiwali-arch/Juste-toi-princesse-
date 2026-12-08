@@ -146,8 +146,17 @@ p { line-height: 1.6; white-space: pre-wrap; }
 Laisse vide pour publier immédiatement.
 </p>
 <button onclick="publier()">Publier ❤️</button>
-</section>
 
+<hr style="opacity:0.2; margin:25px 0;">
+
+<h2>❤️ Une pensée pour elle</h2>
+
+<p>Rappelle-lui que tu penses à elle.</p>
+
+<button onclick="penserAToi()">
+❤️ Je pense à toi
+</button>
+</section>
 <section id="publications"></section>
 <section class="card" id="notifications">
   <h2>🔔 Ne manque aucune attention</h2>
@@ -431,7 +440,24 @@ async function activerNotifications() {
     statut("Erreur : " + error.message);
   }
 }
+async function penserAToi() {
+  if (!utilisateur || utilisateur.id !== ADMIN) return;
 
+  const {error} = await db.from("princesse").insert({
+    categorie: "message",
+    titre: "❤️ Je pense à toi",
+    contenu: "Un simple petit rappel pour te dire que tu occupes mes pensées, princesse.",
+    actif: true
+  });
+
+  if (error) {
+    statut(error.message);
+    return;
+  }
+
+  statut("Pensée envoyée avec amour ❤️");
+  await charger();
+}
 </script>
 
 </body>
