@@ -230,7 +230,53 @@ async function charger() {
  for(const item of data) {
   const bloc = document.createElement("article");
   bloc.className = "card";
+if (
+  utilisateur.id !== ADMIN &&
+  item.date_deblocage &&
+  new Date(item.date_deblocage).getTime() > Date.now()
+) {
+  const attente = document.createElement("h2");
+  attente.textContent = "🔒 Une surprise t'attend ❤️";
+  bloc.appendChild(attente);
 
+  const info = document.createElement("p");
+  info.textContent = "Un peu de patience, ma princesse...";
+  bloc.appendChild(info);
+
+  const compteur = document.createElement("p");
+  compteur.style.fontSize = "24px";
+  compteur.style.fontWeight = "bold";
+  bloc.appendChild(compteur);
+
+  const actualiser = () => {
+    const reste = new Date(item.date_deblocage).getTime() - Date.now();
+
+    if (reste <= 0) {
+      compteur.textContent = "❤️ Surprise disponible ! Actualise la page.";
+      return;
+    }
+
+    const j = Math.floor(reste / 86400000);
+    const h = Math.floor(reste / 3600000) % 24;
+    const m = Math.floor(reste / 60000) % 60;
+    const s = Math.floor(reste / 1000) % 60;
+
+    compteur.textContent = `${j}j ${h}h ${m}m ${s}s`;
+  };
+
+  actualiser();
+
+  const timer = setInterval(() => {
+    if (!bloc.isConnected) {
+      clearInterval(timer);
+      return;
+    }
+    actualiser();
+  }, 1000);
+
+  el("publications").appendChild(bloc);
+  continue;
+}
   const titre = document.createElement("h2");
   titre.textContent = item.titre;
   bloc.appendChild(titre);
