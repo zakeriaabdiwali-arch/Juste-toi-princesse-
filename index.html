@@ -260,10 +260,16 @@ if (
   const actualiser = () => {
     const reste = new Date(item.date_deblocage).getTime() - Date.now();
 
-    if (reste <= 0) {
-      compteur.textContent = "❤️ Surprise disponible ! Actualise la page.";
-      return;
-    }
+  if (reste <= 0) {
+  compteur.textContent = "❤️ Dévoilement de ta surprise...";
+
+  if (!bloc.dataset.deblocage) {
+    bloc.dataset.deblocage = "1";
+    setTimeout(() => charger(), 1500);
+  }
+
+  return;
+}
 
     const j = Math.floor(reste / 86400000);
     const h = Math.floor(reste / 3600000) % 24;
