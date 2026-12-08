@@ -226,7 +226,16 @@ async function charger() {
  }
 
  el("publications").replaceChildren();
+const { data: surprises, error: erreurSurprises } =
+  await db.rpc("surprises_verrouillees");
 
+if (erreurSurprises) {
+  statut(erreurSurprises.message);
+}
+
+if (surprises && utilisateur.id !== ADMIN) {
+  data.unshift(...surprises);
+}
  for(const item of data) {
   const bloc = document.createElement("article");
   bloc.className = "card";
