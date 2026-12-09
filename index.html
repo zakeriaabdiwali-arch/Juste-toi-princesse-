@@ -1232,7 +1232,39 @@ actualiserVerrouNFC();
 reconnaitreCarteNFC();
 
 setInterval(actualiserVerrouNFC, 200);
- 
+ function associerAppareilNFC() {
+    const cle = prompt(
+        "Entre la clé secrète de ton appareil :"
+    );
+
+    if (!cle) return;
+
+    if (!/^[a-f0-9]{64}$/i.test(cle.trim())) {
+        alert("Clé appareil invalide.");
+        return;
+    }
+
+    localStorage.setItem(
+        "cleAppareilNFC",
+        cle.trim()
+    );
+
+    alert("Association enregistrée sur cet appareil.");
+}
+
+const boutonAssociationNFC =
+    document.createElement("button");
+
+boutonAssociationNFC.textContent =
+    "📱 Associer cet appareil";
+
+boutonAssociationNFC.onclick =
+    associerAppareilNFC;
+
+boutonAssociationNFC.style.cssText =
+    "display:block;margin:20px auto;font-size:13px;";
+
+el("email").before(boutonAssociationNFC);
 </script>
 </body>
 </html>
