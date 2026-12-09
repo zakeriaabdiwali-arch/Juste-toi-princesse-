@@ -778,7 +778,43 @@ activerNotifications = async function () {
 };
 </script>
 </script>
- 
+ <script>
+async function testerNotification() {
+  if (!utilisateur || utilisateur.id !== ADMIN) return;
+
+  statut("Envoi de la notification...");
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "envoyer-notification",
+      {
+        body: {
+          title: "Juste toi, princesse ❤️",
+          body: "Les notifications à distance fonctionnent !",
+          test: true
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    statut(
+      "Notifications envoyées : " + data.envoyees +
+      " | Échecs : " + data.echecs
+    );
+
+  } catch (error) {
+    statut("Erreur : " + error.message);
+  }
+}
+
+const boutonTest = document.createElement("button");
+
+boutonTest.textContent = "🔔 Tester les notifications";
+boutonTest.onclick = testerNotification;
+
+el("admin").appendChild(boutonTest);
+</script>
 </body>
 </html>
 
