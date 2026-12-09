@@ -756,8 +756,8 @@ activerNotifications = async function () {
       .upsert({
         user_id: utilisateur.id,
         endpoint: infos.endpoint,
-        p256dh: infos.keys.p256dh,
-        auth: infos.keys.auth
+       subscription: infos,
+auth: infos.keys.auth
       }, {
         onConflict: "endpoint"
       });
