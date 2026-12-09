@@ -324,10 +324,15 @@ a {
 
 <script>
 const db = supabase.createClient(
- "https://gwefnewhvfdlbmlwgzhg.supabase.co",
- "sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ"
+    "https://gwefnewhvfdlbmlwgzhg.supabase.co",
+    "sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ",
+    {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: true
+        }
+    }
 );
-
 const ADMIN = "01029cf4-6ad8-4891-b1d9-03aae3054021";
 const PRINCESSE = "673590b8-87f5-44d8-80b1-78bee5ba37f2";
 
