@@ -1121,6 +1121,32 @@ boutonMaster.onclick = async () => {
 
     await chargerCartesNFC();
 };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+        sessionStorage.setItem("verrouillageRequis", "oui");
+    }
+
+    if (document.visibilityState === "visible") {
+        if (sessionStorage.getItem("verrouillageRequis") === "oui") {
+            verrouillerApplication();
+        }
+    }
+});
+
+async function verrouillerApplication() {
+    document.body.style.visibility = "hidden";
+
+    cleNFCConnexion = null;
+    typeNFCConnexion = null;
+
+    try {
+        await db.rpc("fermer_session_nfc");
+    } finally {
+        await db.auth.signOut({ scope: "local" });
+        sessionStorage.removeItem("verrouillageRequis");
+        window.location.replace(window.location.pathname);
+    }
+}
 </script>
 </body>
 </html>
