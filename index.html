@@ -476,7 +476,7 @@ async function publier() {
 ["titre","contenu","media","date","deblocage"].forEach(
   id => el(id).value = ""
  );
-
+await notifierPrincesse(el("categorie").value);
  statut("Publication envoyée ❤️");
  await charger();
 }
