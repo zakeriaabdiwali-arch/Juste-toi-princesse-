@@ -324,9 +324,6 @@ async function connecter() {
     });
 
 autorisationAppareilNFC = null;
-        "ouvrir_session_nfc",
-        { cle_carte: cleNFCConnexion }
-    );
 
     if (verification.error || verification.data !== true) {
         await db.auth.signOut({ scope: "local" });
