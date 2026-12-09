@@ -1108,9 +1108,11 @@ boutonMaster.onclick = async () => {
 
     await chargerCartesNFC();
 };
-  document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-        sessionStorage.setItem("verrouillageRequis", "oui");
+        if (utilisateur || cleNFCConnexion) {
+            sessionStorage.setItem("verrouillageRequis", "oui");
+        }
     }
 
     if (document.visibilityState === "visible") {
