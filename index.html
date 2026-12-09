@@ -1006,6 +1006,41 @@ function afficherGestionNFC() {
 }
 
 setInterval(afficherGestionNFC, 500);  
+  const boutonMaster = document.createElement("button");
+
+boutonMaster.textContent = "👑 + Créer une carte Master";
+
+el("creerNFC").before(boutonMaster);
+
+boutonMaster.onclick = async () => {
+    if (utilisateur?.id !== ADMIN) return;
+
+    const { data, error } = await db.rpc(
+        "creer_carte_master"
+    );
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    const lien = "https://zakeriaabdiwali-arch.github.io/Juste-toi-princesse-/#nfc=" + data;
+
+    const resultat = el("resultatNFC");
+    resultat.textContent = "";
+
+    const copier = document.createElement("button");
+    copier.textContent = "📋 Copier le lien Master";
+
+    copier.onclick = async () => {
+        await navigator.clipboard.writeText(lien);
+        alert("Lien Master copié !");
+    };
+
+    resultat.appendChild(copier);
+
+    await chargerCartesNFC();
+};
 </script>
 </body>
 </html>
