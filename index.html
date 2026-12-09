@@ -9,53 +9,7 @@
 <link rel="icon" type="image/png" href="./Couronne%20dor%C3%A9e%20sur%20marbre%20noir.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
- let cleNFCConnexion = null;
-let typeNFCConnexion = null;
 
-async function reconnaitreCarteNFC() {
-    const parametres = new URLSearchParams(
-        window.location.hash.substring(1)
-    );
-
-    const cle = parametres.get("nfc");
-
-    if (!cle) return;
-
-    history.replaceState(
-        null,
-        "",
-        location.pathname + location.search
-    );
-
-    cleNFCConnexion = null;
-    typeNFCConnexion = null;
-
-    const { data, error } = await db.rpc(
-        "verifier_type_carte",
-        { cle_carte: cle }
-    );
-
-    if (error || !data) {
-        alert("🔴 Carte NFC refusée ou désactivée.");
-        return;
-    }
-
-    cleNFCConnexion = cle;
-    typeNFCConnexion = data;
-
-    if (data === "master") {
-        alert("👑 Carte Master reconnue !");
-    } else if (data === "princesse") {
-        alert("❤️ Carte Princesse reconnue !");
-    }
-}
-
-window.addEventListener(
-    "hashchange",
-    reconnaitreCarteNFC
-);
-
-reconnaitreCarteNFC();
 #conversation {
  display: flex;
  flex-direction: column;
@@ -1216,7 +1170,66 @@ function actualiserVerrouNFC() {
     });
 }
 
+let cleNFCConnexion = null;
+let typeNFCConnexion = null;
+
+async function reconnaitreCarteNFC() {
+    const parametres = new URLSearchParams(
+        window.location.hash.substring(1)
+    );
+
+    const cle = parametres.get("nfc");
+
+    if (!cle) return;
+
+    cleNFCConnexion = null;
+    typeNFCConnexion = null;
+
+    try {
+        const { data, error } = await db.rpc(
+            "verifier_type_carte",
+            { cle_carte: cle }
+        );
+
+        if (error) {
+            alert("Erreur NFC : " + error.message);
+            return;
+        }
+
+        if (data !== "master" && data !== "princesse") {
+            alert("Carte NFC refusée ou désactivée.");
+            return;
+        }
+
+        cleNFCConnexion = cle;
+        typeNFCConnexion = data;
+
+        history.replaceState(
+            null,
+            "",
+            location.pathname + location.search
+        );
+
+        actualiserVerrouNFC();
+
+        if (data === "master") {
+            alert("👑 Carte Master reconnue !");
+        } else {
+            alert("❤️ Carte Princesse reconnue !");
+        }
+
+    } catch (erreur) {
+        alert("Erreur NFC : " + erreur.message);
+    }
+}
+
+window.addEventListener(
+    "hashchange",
+    reconnaitreCarteNFC
+);
+
 actualiserVerrouNFC();
+reconnaitreCarteNFC();
 
 setInterval(actualiserVerrouNFC, 200);
 </script>
