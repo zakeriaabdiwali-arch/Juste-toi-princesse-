@@ -298,7 +298,7 @@ function statut(texte) {
 }
 
 async function connecter() {
-    if (!cleNFCConnexion) {
+   if (!cleNFCConnexion && !autorisationAppareilNFC) {
         statut("🔒 Présente d'abord ta carte NFC.");
         return;
     }
