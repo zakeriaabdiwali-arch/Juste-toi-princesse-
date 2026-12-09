@@ -815,6 +815,58 @@ boutonTest.onclick = testerNotification;
 
 el("admin").appendChild(boutonTest);
 </script>
+ <script>
+async function notifierPrincesse(type) {
+  if (!utilisateur || utilisateur.id !== ADMIN) return;
+
+  const notifications = {
+    message: {
+      title: "💌 Un nouveau message d'amour",
+      body: "Ton prince t'a laissé quelques mots doux."
+    },
+    surprise: {
+      title: "🎁 Une nouvelle surprise",
+      body: "Ton prince te prépare quelque chose… ❤️"
+    },
+    evenement: {
+      title: "📅 Notre prochain rendez-vous",
+      body: "Ton prince a prévu un moment pour vous deux."
+    },
+    pensee: {
+      title: "❤️ Je pense à toi",
+      body: "Ton prince pense à toi en ce moment."
+    }
+  };
+
+  const notification = notifications[type];
+
+  if (!notification) return;
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "envoyer-notification",
+      {
+        body: {
+          title: notification.title,
+          body: notification.body,
+          test: false
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      console.warn("Notification non envoyée", data);
+    }
+
+    return data;
+
+  } catch (error) {
+    console.error("Erreur notification", error);
+  }
+}
+</script>
 </body>
 </html>
 
