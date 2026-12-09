@@ -1008,18 +1008,16 @@ if (!carte.active) {
 
   if (!data?.length) {
     liste.textContent = "Aucune carte enregistrée.";
-document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-        if (utilisateur || cleNFCConnexion) {
-            sessionStorage.setItem("verrouillageRequis", "oui");
-        }
-    }
+       }
+}
 
-    if (document.visibilityState === "visible") {
-        if (sessionStorage.getItem("verrouillageRequis") === "oui") {
-            verrouillerApplication();
-        }
-    }
+document.getElementById("creerNFC").onclick = async () => {
+    const nom = prompt("Nom de la carte NFC :");
+
+    if (!nom || !nom.trim()) return;
+
+    const { data, error } = await db.rpc(
+        "creer_carte_nfc",
 });,
       { nom_carte: nom.trim() }
     );
