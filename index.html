@@ -1018,7 +1018,7 @@ document.getElementById("creerNFC").onclick = async () => {
 
     const { data, error } = await db.rpc(
         "creer_carte_nfc",
-});,
+
       { nom_carte: nom.trim() }
     );
 
