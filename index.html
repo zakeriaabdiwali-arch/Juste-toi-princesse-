@@ -917,7 +917,40 @@ async function chargerCartesNFC() {
     bouton.textContent = carte.active
       ? "Désactiver"
       : "Activer";
+if (!carte.active) {
+    const supprimer = document.createElement("button");
 
+    supprimer.textContent = "🗑️ Supprimer définitivement";
+    supprimer.style.background = "#8b2030";
+    supprimer.style.color = "white";
+
+    supprimer.onclick = async () => {
+        if (!confirm("Supprimer définitivement cette carte ?")) {
+            return;
+        }
+
+        const { data, error } = await db.rpc(
+            "supprimer_carte_nfc",
+            { carte_id: carte.id }
+        );
+
+        if (error || !data) {
+            alert(error?.message || "Suppression impossible");
+            return;
+        }
+
+        alert("Carte supprimée !");
+        await chargerCartesNFC();
+    };
+
+    const placerBouton = () => {
+        if (bouton.parentNode === bloc) {
+            bouton.after(supprimer);
+        }
+    };
+
+    queueMicrotask(placerBouton);
+}
     bouton.onclick = async () => {
       const { error } = await db.rpc(
         "modifier_carte_nfc",
