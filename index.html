@@ -1180,6 +1180,43 @@ async function verrouillerApplication() {
         window.location.replace(window.location.pathname);
     }
 }
+  const messageVerrouNFC = document.createElement("div");
+
+messageVerrouNFC.style.cssText =
+    "text-align:center;padding:25px;color:#e6c67e;";
+
+messageVerrouNFC.innerHTML = `
+    <div style="font-size:55px;">🔒</div>
+    <h2>Application verrouillée</h2>
+    <p>Présente ta carte NFC</p>
+    <p>En attente d'une carte autorisée...</p>
+`;
+
+el("email").before(messageVerrouNFC);
+
+function actualiserVerrouNFC() {
+    const verrouille = !utilisateur && !cleNFCConnexion;
+
+    messageVerrouNFC.style.display =
+        verrouille ? "block" : "none";
+
+    el("email").style.display =
+        verrouille ? "none" : "";
+
+    el("password").style.display =
+        verrouille ? "none" : "";
+
+    document.querySelectorAll(
+        'button[onclick="connecter()"]'
+    ).forEach(bouton => {
+        bouton.style.display =
+            verrouille ? "none" : "";
+    });
+}
+
+actualiserVerrouNFC();
+
+setInterval(actualiserVerrouNFC, 200);
 </script>
 </body>
 </html>
