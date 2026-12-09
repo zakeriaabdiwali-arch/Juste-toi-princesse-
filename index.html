@@ -315,7 +315,15 @@ async function connecter() {
 
     el("password").value = "";
 
-    const verification = await db.rpc(
+    const verification = autorisationAppareilNFC
+    ? await db.rpc("ouvrir_session_appareil_nfc", {
+        cle_appareil: localStorage.getItem("cleAppareilNFC")
+    })
+    : await db.rpc("ouvrir_session_nfc", {
+        cle_carte: cleNFCConnexion
+    });
+
+autorisationAppareilNFC = null;
         "ouvrir_session_nfc",
         { cle_carte: cleNFCConnexion }
     );
