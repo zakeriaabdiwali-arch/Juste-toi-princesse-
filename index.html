@@ -694,8 +694,91 @@ async function modifierMdp() {
   }
 
 }
+<script>
+function convertirCleVapid(cle) {
+  const padding = "=".repeat((4 - cle.length % 4) % 4);
+  const base64 = (cle + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
 
+  return Uint8Array.from(
+    atob(base64),
+    caractere => caractere.charCodeAt(0)
+  );
+}
+
+activerNotifications = async function () {
+  if (!utilisateur) {
+    statut("Connecte-toi d'abord.");
+    return;
+  }
+
+  if (!("Notification" in window) ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)) {
+    statut("Ouvre l'application depuis ton écran d'accueil.");
+    return;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      statut("Notifications non autorisées.");
+      return;
+    }
+
+    const { data, error } = await db.functions.invoke(
+      "envoyer-notification",
+      { method: "GET" }
+    );
+
+    if (error || !data?.publicKey) {
+      throw new Error("Clé publique indisponible.");
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+
+    let abonnement = await registration.pushManager.getSubscription();
+
+    if (!abonnement) {
+      abonnement = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: convertirCleVapid(data.publicKey)
+      });
+    }
+
+    const infos = abonnement.toJSON();
+
+    const { error: erreur } = await db
+      .from("push_subscriptions")
+      .upsert({
+        user_id: utilisateur.id,
+        endpoint: infos.endpoint,
+        p256dh: infos.keys.p256dh,
+        auth: infos.keys.auth
+      }, {
+        onConflict: "endpoint"
+      });
+
+    if (erreur) throw erreur;
+
+    await registration.showNotification(
+      "Juste toi, princesse ❤️",
+      {
+        body: "Tes notifications sont activées."
+      }
+    );
+
+    statut("Notifications activées avec succès ❤️");
+
+  } catch (error) {
+    statut("Erreur : " + error.message);
+  }
+};
 </script>
+</script>
+ 
 </body>
 </html>
 
