@@ -1265,6 +1265,41 @@ boutonAssociationNFC.style.cssText =
     "display:block;margin:20px auto;font-size:13px;";
 
 el("email").before(boutonAssociationNFC);
+  let autorisationAppareilNFC = null;
+let verificationAppareilEnCours = false;
+
+async function detecterAutorisationAppareilNFC() {
+    if (document.visibilityState !== "visible") return;
+    if (utilisateur || verificationAppareilEnCours) return;
+
+    const cle = localStorage.getItem("cleAppareilNFC");
+
+    if (!cle) {
+        autorisationAppareilNFC = null;
+        return;
+    }
+
+    verificationAppareilEnCours = true;
+
+    try {
+        const { data, error } = await db.rpc(
+            "recuperer_autorisation_nfc",
+            { cle_appareil: cle }
+        );
+
+        autorisationAppareilNFC =
+            error ? null : data;
+
+    } catch (erreur) {
+        autorisationAppareilNFC = null;
+    } finally {
+        verificationAppareilEnCours = false;
+    }
+}
+
+setInterval(detecterAutorisationAppareilNFC, 2000);
+
+detecterAutorisationAppareilNFC();
 </script>
 </body>
 </html>
