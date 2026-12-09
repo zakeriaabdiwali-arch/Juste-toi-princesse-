@@ -558,7 +558,7 @@ async function penserAToi() {
     statut(error.message);
     return;
   }
-
+await notifierPrincesse("pensee");
   statut("Pensée envoyée avec amour ❤️");
   await charger();
 }
