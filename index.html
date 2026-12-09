@@ -868,6 +868,144 @@ async function notifierPrincesse(type) {
     console.error("Erreur notification", error);
   }
 }
+const panneauNFC = document.createElement("section");
+
+panneauNFC.style.cssText =
+  "padding:20px;margin:20px 0;border:1px solid #c9a34e;border-radius:15px;display:none";
+
+panneauNFC.innerHTML = `
+  <h2>🔐 Gestion des cartes NFC</h2>
+  <button type="button" id="creerNFC">
+    + Créer une carte NFC
+  </button>
+  <button type="button" id="actualiserNFC">
+    Actualiser
+  </button>
+  <div id="resultatNFC"></div>
+  <div id="listeNFC"></div>
+`;
+
+document.body.appendChild(panneauNFC);
+
+async function chargerCartesNFC() {
+  const liste = document.getElementById("listeNFC");
+  liste.replaceChildren();
+
+  const { data, error } = await db.rpc(
+    "lister_cartes_nfc"
+  );
+
+  if (error) {
+    liste.textContent = error.message;
+    return;
+  }
+
+  for (const carte of data || []) {
+    const bloc = document.createElement("div");
+    bloc.style.cssText =
+      "padding:12px;margin:10px 0;border:1px solid #c9a34e;border-radius:10px";
+
+    const titre = document.createElement("p");
+    titre.textContent = "💳 " + carte.nom;
+
+    const etat = document.createElement("p");
+    etat.textContent = carte.active
+      ? "🟢 Carte active"
+      : "🔴 Carte désactivée";
+
+    const bouton = document.createElement("button");
+    bouton.textContent = carte.active
+      ? "Désactiver"
+      : "Activer";
+
+    bouton.onclick = async () => {
+      const { error } = await db.rpc(
+        "modifier_carte_nfc",
+        {
+          carte_id: carte.id,
+          nouvel_etat: !carte.active
+        }
+      );
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      chargerCartesNFC();
+    };
+
+    bloc.append(titre, etat, bouton);
+    liste.appendChild(bloc);
+  }
+
+  if (!data?.length) {
+    liste.textContent = "Aucune carte enregistrée.";
+  }
+}
+
+document.getElementById("creerNFC").onclick =
+  async () => {
+    const nom = prompt("Nom de la carte NFC");
+
+    if (!nom?.trim()) return;
+
+    const { data, error } = await db.rpc(
+      "creer_carte_nfc",
+      { nom_carte: nom.trim() }
+    );
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    const lien =
+      "https://zakeriaabdiwali-arch.github.io/Juste-toi-princesse-/#nfc=" +
+      encodeURIComponent(data);
+
+    const resultat =
+      document.getElementById("resultatNFC");
+
+    resultat.replaceChildren();
+
+    const bouton = document.createElement("button");
+    bouton.textContent = "Copier le lien NFC";
+
+    bouton.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(lien);
+        alert("Lien NFC copié !");
+      } catch {
+        alert("Impossible de copier le lien.");
+      }
+    };
+
+    resultat.appendChild(bouton);
+
+    chargerCartesNFC();
+  };
+
+document.getElementById("actualiserNFC").onclick =
+  chargerCartesNFC;
+
+function afficherGestionNFC() {
+  const autorise =
+    typeof utilisateur !== "undefined" &&
+    utilisateur?.id === ADMIN;
+
+  panneauNFC.style.display =
+    autorise ? "block" : "none";
+
+  if (!autorise) {
+    document.getElementById("resultatNFC")
+      .replaceChildren();
+    document.getElementById("listeNFC")
+      .replaceChildren();
+  }
+}
+
+setInterval(afficherGestionNFC, 500);  
 </script>
 </body>
 </html>
