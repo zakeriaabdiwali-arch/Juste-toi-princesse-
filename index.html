@@ -1757,6 +1757,114 @@ verificationAppareilEnCours = false;
 
 
 </script>
+ <script>
+
+async function chargerLettres() {
+
+    if (!utilisateur) return;
+
+    const { data, error } = await db
+        .from("lettres_privees")
+        .select("*")
+        .eq("actif", true)
+        .order("id", { ascending: true });
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const grille = el("grilleLettres");
+    grille.replaceChildren();
+
+    for (const lettre of data || []) {
+
+        const bouton = document.createElement("button");
+
+        bouton.type = "button";
+        bouton.className = "enveloppe-privee";
+
+        bouton.innerHTML = `
+            <svg viewBox="0 0 100 75">
+                <rect x="5" y="10" width="90"
+                    height="58" rx="5"
+                    fill="#b28c52" stroke="#f0d5a0"/>
+
+                <path d="M5 65 L50 28 L95 65"
+                    fill="#c5a16b" stroke="#e3c18b"/>
+
+                <path d="M5 12 L50 48 L95 12 Z"
+                    fill="#e3c18b" stroke="#f0d5a0"/>
+
+                <circle cx="50" cy="43" r="11"
+                    fill="#70283b" stroke="#a75462"/>
+
+                <path d="M50 48 C36 39 46 34 50 40
+                    C54 34 64 39 50 48"
+                    fill="#e8c98e"/>
+            </svg>
+        `;
+
+        const titre = document.createElement("span");
+        titre.textContent = lettre.titre;
+
+        bouton.appendChild(titre);
+
+        bouton.onclick = () => ouvrirLettre(lettre);
+
+        grille.appendChild(bouton);
+    }
+
+    el("espaceLettres").hidden = false;
+}
+
+function ouvrirLettre(lettre) {
+
+    el("titreLettre").textContent = "Ma princesse,";
+    el("contenuLettre").textContent = lettre.contenu;
+
+    el("grilleLettres").hidden = true;
+    el("lettreOuverte").hidden = false;
+
+    el("lettreOuverte").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function fermerLettre() {
+
+    el("lettreOuverte").hidden = true;
+    el("contenuLettre").textContent = "";
+    el("grilleLettres").hidden = false;
+}
+
+const ouvrirSessionOriginale = ouvrir;
+
+ouvrir = async function(user) {
+
+    await ouvrirSessionOriginale(user);
+
+    if (utilisateur) {
+        await chargerLettres();
+    }
+};
+
+if (utilisateur) {
+    chargerLettres();
+}
+
+const styleLettres = document.createElement("style");
+
+styleLettres.textContent = `
+    body:has(#reglages:not([hidden])) #espaceLettres {
+        display: none !important;
+    }
+`;
+
+document.head.appendChild(styleLettres);
+
+</script>
 </body>
 </html>
 
