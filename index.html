@@ -3002,6 +3002,68 @@ if (utilisateur) {
 }
 
 </script>
+ <style>
+
+#inviterPrinceRoulette[hidden] {
+  display: none !important;
+}
+
+#inviterPrinceRoulette {
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px;
+  background: linear-gradient(135deg, #e8c98e, #a68149);
+  color: #160d14;
+  border: none;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#inviterPrinceRoulette:disabled {
+  opacity: 0.6;
+}
+
+#statutInvitationRoulette {
+  color: #e8c98e;
+  font-size: 13px;
+  text-align: center;
+}
+
+</style>
+
+<script>
+
+const boutonInvitationRoulette =
+  document.createElement("button");
+
+boutonInvitationRoulette.id =
+  "inviterPrinceRoulette";
+
+boutonInvitationRoulette.textContent =
+  "💌 J'invite mon prince";
+
+boutonInvitationRoulette.hidden = true;
+
+boutonInvitationRoulette.onclick =
+  () => envoyerInvitationRoulette();
+
+el("resultatRoulette").appendChild(
+  boutonInvitationRoulette
+);
+
+const statutInvitationRoulette =
+  document.createElement("p");
+
+statutInvitationRoulette.id =
+  "statutInvitationRoulette";
+
+el("resultatRoulette").appendChild(
+  statutInvitationRoulette
+);
+
+</script>
 </body>
 </html>
 
