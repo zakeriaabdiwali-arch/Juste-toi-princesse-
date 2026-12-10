@@ -412,7 +412,77 @@ if (
   el("publications").appendChild(bloc);
   continue;
 }
-  const titre = document.createElement("h2");
+ 
+if (
+    utilisateur.id !== ADMIN &&
+    surprises?.some(s => s.id === item.id)
+) {
+    const titreSurprise = document.createElement("h2");
+    titreSurprise.textContent = "🎁 Une surprise pour toi ❤️";
+    bloc.appendChild(titreSurprise);
+
+    const info = document.createElement("p");
+    info.textContent = "Ma princesse, saisis ton mot de passe pour découvrir ta surprise.";
+    bloc.appendChild(info);
+
+    const motDePasse = document.createElement("input");
+    motDePasse.type = "password";
+    motDePasse.placeholder = "Ton mot de passe";
+    motDePasse.autocomplete = "current-password";
+    bloc.appendChild(motDePasse);
+
+    const bouton = document.createElement("button");
+    bouton.textContent = "Découvrir ma surprise ❤️";
+    bloc.appendChild(bouton);
+
+    const resultat = document.createElement("p");
+    bloc.appendChild(resultat);
+
+    bouton.onclick = async () => {
+        if (!motDePasse.value) {
+            resultat.textContent = "Saisis ton mot de passe.";
+            return;
+        }
+
+        bouton.disabled = true;
+        resultat.textContent = "Vérification en cours...";
+
+        try {
+            const { data: ouverture, error } =
+                await db.functions.invoke("deverrouiller-surprise", {
+                    body: {
+                        surprise_id: Number(item.id),
+                        password: motDePasse.value
+                    }
+                });
+
+            if (error || !ouverture?.succes) {
+                resultat.textContent = "Mot de passe incorrect ou vérification impossible.";
+                return;
+            }
+
+            resultat.textContent = "Surprise déverrouillée ❤️";
+            await charger();
+
+        } catch {
+            resultat.textContent = "Une erreur est survenue. Réessaie.";
+        } finally {
+            motDePasse.value = "";
+            bouton.disabled = false;
+        }
+    };
+
+    const rappel = document.createElement("p");
+    rappel.textContent = "Tu n'auras besoin de la déverrouiller qu'une seule fois.";
+    rappel.style.fontSize = "12px";
+    bloc.appendChild(rappel);
+
+    el("publications").appendChild(bloc);
+    continue;
+}
+
+const titre = document.createElement("h2");
+
   titre.textContent = item.titre;
   bloc.appendChild(titre);
 
