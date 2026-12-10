@@ -832,7 +832,11 @@ adapterFormulaire();
 const compte = document.getElementById("monCompte");
 
 document.getElementById("reglages").appendChild(compte);
+const boutonDeconnexion = document.querySelector('button[onclick="deconnecter()"]');
 
+if (boutonDeconnexion) {
+  document.getElementById("reglages").appendChild(boutonDeconnexion);
+}
 compte.hidden = false;
 
 async function modifierEmail() {
