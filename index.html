@@ -388,6 +388,31 @@ input, textarea, select, button, img, video {
     margin-top: 24px;
     font-size: 14px;
 }
+ /* PAGE DE REGLAGES INDEPENDANTE */
+
+body:has(#reglages:not([hidden])) > h1,
+body:has(#reglages:not([hidden])) > p:not(#statut) {
+    display: none !important;
+}
+
+#reglages {
+    margin: 65px auto 20px;
+}
+
+#reglages > h2 {
+    font-size: 28px;
+    letter-spacing: 0.5px;
+}
+
+#reglages > button[aria-label="Retour à l'accueil"] {
+    top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
+    left: 18px !important;
+    box-shadow: none;
+}
+
+#bienvenue:empty {
+    display: none;
+}
 </style>
 
 </head>
