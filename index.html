@@ -669,7 +669,20 @@ if (surprises && utilisateur.id !== ADMIN) {
 }
  for(const item of data) {
   const bloc = document.createElement("article");
-  bloc.className = "card";
+ bloc.className = "card carte-" + item.categorie;
+
+const etiquette = document.createElement("div");
+etiquette.className = "etiquette-categorie";
+
+const categories = {
+    message: "♡ MESSAGE D'AMOUR",
+    surprise: "✧ SURPRISE PRIVÉE",
+    evenement: "♡ NOTRE PROCHAIN RENDEZ-VOUS",
+    rendezvous: "♡ NOTRE PROCHAIN RENDEZ-VOUS"
+};
+
+etiquette.textContent = categories[item.categorie] || "";
+bloc.appendChild(etiquette);
 if (
   utilisateur.id !== ADMIN &&
   item.date_deblocage &&
