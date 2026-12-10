@@ -734,7 +734,26 @@ body > p:not(#statut) {
     </p>
 
     <div id="grilleLettres"></div>
+<div id="preferenceLettres" hidden
+    style="margin-top:20px;">
 
+    <label style="font-size:12px;color:#b9a58f;">
+
+        <input type="checkbox"
+            id="notifierPrince"
+            style="width:18px;accent-color:#c9a66b;"
+            onchange="enregistrerPreferenceLettres()">
+
+        Prévenir mon prince lorsque
+        j’ouvre une enveloppe.
+
+    </label>
+
+    <p id="statutPreferenceLettres"
+        style="font-size:12px;color:#e8c98e;">
+    </p>
+
+</div>
     <div id="lettreOuverte" hidden>
         <h2 id="titreLettre"></h2>
         <p id="contenuLettre"></p>
