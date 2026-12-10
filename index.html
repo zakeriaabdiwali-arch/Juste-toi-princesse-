@@ -457,9 +457,16 @@ if (
                 });
 
             if (error || !ouverture?.succes) {
-                resultat.textContent = "Mot de passe incorrect ou vérification impossible.";
-                return;
-            }
+    let detail = ouverture?.erreur || error?.message;
+
+    try {
+        const diagnostic = await error.context.json();
+        detail = diagnostic.erreur || diagnostic.message || detail;
+    } catch {}
+
+    resultat.textContent = detail || "Erreur inconnue";
+    return;
+}
 
             resultat.textContent = "Surprise déverrouillée ❤️";
             await charger();
