@@ -1256,22 +1256,8 @@ async function detecterAutorisationAppareilNFC() {
         return;
     }
 
-    verificationAppareilEnCours = true;
-
-    try {
-        const { data, error } = await db.rpc(
-            "recuperer_autorisation_nfc",
-            { cle_appareil: cle }
-        );
-
-        autorisationAppareilNFC =
-            error ? null : data;
-
-    } catch (erreur) {
-        autorisationAppareilNFC = null;
-    } finally {
-        verificationAppareilEnCours = false;
-    }
+ autorisationAppareilNFC = null;
+verificationAppareilEnCours = false;
 }
 
 setInterval(detecterAutorisationAppareilNFC, 2000);
