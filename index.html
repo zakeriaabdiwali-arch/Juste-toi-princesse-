@@ -2760,6 +2760,248 @@ if (utilisateur) {
 }
 
 </style>
+ <script>
+
+let activitesAdminRoulette = [];
+let modificationRouletteEnCours = false;
+
+async function chargerGestionRoulette() {
+
+  el("gestionRoulette").hidden = true;
+
+  if (!utilisateur || utilisateur.id !== ADMIN) return;
+
+  const { data, error } = await db
+    .from("roulette_activites")
+    .select("*")
+    .order("categorie")
+    .order("titre");
+
+  el("gestionRoulette").hidden = false;
+
+  if (error) {
+    el("statutGestionRoulette").textContent =
+      "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  activitesAdminRoulette = data || [];
+
+  const choix = el("choixActiviteRoulette");
+  const ancienneValeur = choix.value;
+
+  choix.replaceChildren(
+    new Option("＋ Nouvelle activité", "")
+  );
+
+  activitesAdminRoulette.forEach(activite => {
+
+    const texte =
+      activite.emoji + " " +
+      activite.titre +
+      (activite.actif ? "" : " (désactivée)");
+
+    choix.add(
+      new Option(texte, String(activite.id))
+    );
+  });
+
+  choix.value = ancienneValeur;
+
+  selectionnerActiviteRoulette();
+}
+
+function selectionnerActiviteRoulette() {
+
+  const id = el("choixActiviteRoulette").value;
+
+  const activite = activitesAdminRoulette.find(
+    a => String(a.id) === id
+  );
+
+  el("adminTitreRoulette").value =
+    activite?.titre || "";
+
+  el("adminDescriptionRoulette").value =
+    activite?.description || "";
+
+  el("adminEmojiRoulette").value =
+    activite?.emoji || "❤️";
+
+  el("adminCategorieRoulette").value =
+    activite?.categorie || "amoureux";
+
+  el("adminActiviteActive").checked =
+    activite ? activite.actif : true;
+
+  el("supprimerActiviteRoulette").hidden =
+    !activite;
+
+  el("statutGestionRoulette").textContent = "";
+}
+
+async function enregistrerActiviteRoulette() {
+
+  if (!utilisateur || utilisateur.id !== ADMIN) return;
+
+  if (modificationRouletteEnCours) return;
+
+  if (rotationEnCours) {
+    el("statutGestionRoulette").textContent =
+      "Attends la fin du tirage.";
+    return;
+  }
+
+  const id = el("choixActiviteRoulette").value;
+
+  const titre =
+    el("adminTitreRoulette").value.trim();
+
+  const description =
+    el("adminDescriptionRoulette").value.trim();
+
+  if (!titre || !description) {
+
+    el("statutGestionRoulette").textContent =
+      "Complète le titre et la description.";
+
+    return;
+  }
+
+  const activite = {
+
+    titre: titre,
+
+    description: description,
+
+    emoji:
+      el("adminEmojiRoulette").value.trim() || "❤️",
+
+    categorie:
+      el("adminCategorieRoulette").value,
+
+    actif:
+      el("adminActiviteActive").checked
+  };
+
+  modificationRouletteEnCours = true;
+  el("boutonRoulette").disabled = true;
+
+  try {
+
+    let requete;
+
+    if (id) {
+
+      requete = db
+        .from("roulette_activites")
+        .update(activite)
+        .eq("id", id);
+
+    } else {
+
+      requete = db
+        .from("roulette_activites")
+        .insert(activite);
+    }
+
+    const { data, error } = await requete
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    await chargerGestionRoulette();
+
+    el("choixActiviteRoulette").value =
+      String(data.id);
+
+    selectionnerActiviteRoulette();
+
+    await chargerRoulette();
+
+    el("statutGestionRoulette").textContent =
+      "♡ Activité enregistrée avec succès.";
+
+  } catch (error) {
+
+    el("statutGestionRoulette").textContent =
+      "Erreur : " + error.message;
+
+  } finally {
+
+    modificationRouletteEnCours = false;
+
+    el("boutonRoulette").disabled =
+      obtenirActivitesRoulette().length === 0;
+  }
+}
+
+async function effacerActiviteRoulette() {
+
+  if (!utilisateur || utilisateur.id !== ADMIN) return;
+
+  if (modificationRouletteEnCours || rotationEnCours) return;
+
+  const id = el("choixActiviteRoulette").value;
+
+  if (!id) return;
+
+  const confirmation = confirm(
+    "Veux-tu vraiment supprimer cette activité ?"
+  );
+
+  if (!confirmation) return;
+
+  modificationRouletteEnCours = true;
+  el("boutonRoulette").disabled = true;
+
+  try {
+
+    const { error } = await db
+      .from("roulette_activites")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    el("choixActiviteRoulette").value = "";
+
+    await chargerGestionRoulette();
+
+    await chargerRoulette();
+
+    el("statutGestionRoulette").textContent =
+      "♡ Activité supprimée.";
+
+  } catch (error) {
+
+    el("statutGestionRoulette").textContent =
+      "Erreur : " + error.message;
+
+  } finally {
+
+    modificationRouletteEnCours = false;
+
+    el("boutonRoulette").disabled =
+      obtenirActivitesRoulette().length === 0;
+  }
+}
+
+const ouvrirAvecGestionRoulette = ouvrir;
+
+ouvrir = async function(user) {
+
+  await ouvrirAvecGestionRoulette(user);
+
+  await chargerGestionRoulette();
+};
+
+if (utilisateur) {
+  chargerGestionRoulette();
+}
+
+</script>
 </body>
 </html>
 
