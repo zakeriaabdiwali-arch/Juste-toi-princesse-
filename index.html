@@ -3064,6 +3064,112 @@ el("resultatRoulette").appendChild(
 );
 
 </script>
+ <script>
+
+let invitationRouletteEnCours = false;
+let derniereInvitationRoulette = null;
+
+function actualiserInvitationRoulette() {
+
+  const bouton = el("inviterPrinceRoulette");
+
+  bouton.hidden =
+    utilisateur?.id !== PRINCESSE ||
+    !activiteGagnante ||
+    rotationEnCours;
+
+  bouton.disabled =
+    invitationRouletteEnCours ||
+    derniereInvitationRoulette === activiteGagnante;
+}
+
+async function envoyerInvitationRoulette() {
+
+  if (utilisateur?.id !== PRINCESSE) return;
+
+  if (!activiteGagnante || rotationEnCours) return;
+
+  if (invitationRouletteEnCours) return;
+
+  if (derniereInvitationRoulette === activiteGagnante) return;
+
+  const activite = activiteGagnante;
+
+  invitationRouletteEnCours = true;
+
+  actualiserInvitationRoulette();
+
+  el("statutInvitationRoulette").textContent =
+    "Envoi de ton invitation...";
+
+  try {
+
+    const { data, error } = await db.functions.invoke(
+      "envoyer-notification",
+      {
+        body: {
+          type: "invitation_roulette",
+          activite_id: activite.id
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      throw new Error("Notification non envoyée");
+    }
+
+    derniereInvitationRoulette = activite;
+
+    el("statutInvitationRoulette").textContent =
+      "❤️ Ton prince a reçu une invitation.";
+
+  } catch (error) {
+
+    console.error(error);
+
+    el("statutInvitationRoulette").textContent =
+      "Impossible d'envoyer l'invitation. Réessaie.";
+
+  } finally {
+
+    invitationRouletteEnCours = false;
+
+    actualiserInvitationRoulette();
+  }
+}
+
+const tournerAvecInvitation = tournerRoulette;
+
+tournerRoulette = function() {
+
+  if (rotationEnCours || invitationRouletteEnCours) return;
+
+  derniereInvitationRoulette = null;
+
+  el("statutInvitationRoulette").textContent = "";
+
+  el("inviterPrinceRoulette").hidden = true;
+
+  tournerAvecInvitation();
+};
+
+const observateurRoulette = new MutationObserver(() => {
+
+  actualiserInvitationRoulette();
+
+});
+
+observateurRoulette.observe(
+  el("resultatRoulette"),
+  {
+    attributes: true,
+    attributeFilter: ["hidden"]
+  }
+);
+
+</script>
 </body>
 </html>
 
