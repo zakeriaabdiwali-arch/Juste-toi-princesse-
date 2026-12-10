@@ -593,6 +593,33 @@ body > p:not(#statut) {
 </button>
 </section>
 <section id="publications"></section>
+ <section id="espaceLettres" class="card" hidden>
+
+    <div class="symbole-lettres">💌</div>
+
+    <h2>Ouvre-moi quand…</h2>
+
+    <p class="description-lettres">
+        Des mots de ton prince, pour chaque
+        instant de ta vie.
+    </p>
+
+    <div id="grilleLettres"></div>
+
+    <div id="lettreOuverte" hidden>
+        <h2 id="titreLettre"></h2>
+        <p id="contenuLettre"></p>
+
+        <p class="signature-lettre">
+            Avec tout mon amour, ton prince. ♡
+        </p>
+
+        <button onclick="fermerLettre()">
+            Refermer ma lettre
+        </button>
+    </div>
+
+</section>
 <button id="ouvrirReglages" type="button"
 aria-label="Réglages"
 style="position:fixed; top:calc(env(safe-area-inset-top, 0px) + 20px); right:20px; width:48px; height:48px; padding:0; margin:0; border-radius:50%; font-size:23px; z-index:1000; background:#21191e; color:#e8c78a; border:1px solid #b99a60;"
