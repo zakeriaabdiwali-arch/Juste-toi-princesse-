@@ -369,13 +369,13 @@ onclick="document.getElementById('reglages').hidden = false; document.getElement
 
 <p>Personnalise ton petit univers.</p>
 
-<button type="button"
-aria-label="Retour à l'accueil"
-onclick="document.getElementById('reglages').hidden = true; document.getElementById('publications').hidden = false; document.getElementById('admin').hidden = utilisateur?.id !== ADMIN; document.getElementById('bienvenue').hidden = false; document.getElementById('ouvrirReglages').hidden = false;">
+ <button type="button"
+ aria-label="Retour à l'accueil"
+ style="position:fixed;top:20px;left:20px;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;font-size:25px;z-index:1000;background:#21191e;color:#e8c78a;border:1px solid #b99a60;"
+ onclick="el('reglages').hidden=true;el('publications').hidden=false;el('admin').hidden=utilisateur.id!==ADMIN;el('bienvenue').hidden=false;el('ouvrirReglages').hidden=false;window.scrollTo(0,0);">
+ ←
+ </button>
 
-onclick="document.getElementById('reglages').hidden = true; document.getElementById('publications').hidden = false; document.getElementById('ouvrirReglages').hidden = false;">
-←
-</button>
 
 <section class="card" id="notifications">
   <h2>🔔 Ne manque aucune attention</h2>
