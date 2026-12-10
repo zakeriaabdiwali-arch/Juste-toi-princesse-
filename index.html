@@ -2066,6 +2066,82 @@ body:has(#reglages:not([hidden])) #gestionLettres {
 }
 
 </style>
+ <script>
+
+async function chargerPreferenceLettres() {
+
+    el("preferenceLettres").hidden = true;
+    el("notifierPrince").checked = false;
+
+    if (!utilisateur || utilisateur.id !== PRINCESSE) {
+        return;
+    }
+
+    const { data, error } = await db
+        .from("preferences_lettres")
+        .select("notifier_prince")
+        .eq("user_id", utilisateur.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    el("notifierPrince").checked =
+        data?.notifier_prince === true;
+
+    el("preferenceLettres").hidden = false;
+}
+
+async function enregistrerPreferenceLettres() {
+
+    if (!utilisateur || utilisateur.id !== PRINCESSE) {
+        return;
+    }
+
+    const caseNotification = el("notifierPrince");
+    const actif = caseNotification.checked;
+
+    caseNotification.disabled = true;
+
+    const { error } = await db
+        .from("preferences_lettres")
+        .upsert({
+            user_id: utilisateur.id,
+            notifier_prince: actif
+        });
+
+    caseNotification.disabled = false;
+
+    if (error) {
+        caseNotification.checked = !actif;
+
+        el("statutPreferenceLettres").textContent =
+            "Impossible d’enregistrer le choix.";
+
+        return;
+    }
+
+    el("statutPreferenceLettres").textContent =
+        actif
+        ? "♡ Mon prince sera prévenu."
+        : "Notifications désactivées.";
+}
+
+const ouvrirAvecPreferences = ouvrir;
+
+ouvrir = async function(user) {
+
+    await ouvrirAvecPreferences(user);
+    await chargerPreferenceLettres();
+};
+
+if (utilisateur) {
+    chargerPreferenceLettres();
+}
+
+</script>
 </body>
 </html>
 
