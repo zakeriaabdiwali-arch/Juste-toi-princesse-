@@ -1871,7 +1871,19 @@ async function chargerLettres() {
 }
 
 function ouvrirLettre(lettre) {
-
+    if (
+        utilisateur?.id === PRINCESSE &&
+        el("notifierPrince").checked
+    ) {
+        db.functions.invoke("envoyer-notification", {
+            body: {
+                type: "ouverture_enveloppe",
+                lettre_id: lettre.id
+            }
+        }).then(({ data, error }) => {
+            if (error) console.error(error);
+        }).catch(console.error);
+    }
     el("titreLettre").textContent = "Ma princesse,";
     el("contenuLettre").textContent = lettre.contenu;
 
