@@ -2200,6 +2200,138 @@ if (utilisateur) {
   </div>
 
 </section>
+ <style>
+
+#espaceRoulette[hidden],
+#resultatRoulette[hidden] {
+  display: none !important;
+}
+
+#espaceRoulette {
+  max-width: 480px;
+  margin: 25px auto;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #160d14, #090709);
+  border: 1px solid #987748;
+  border-radius: 24px;
+  text-align: center;
+  color: #e8c98e;
+  box-shadow: 0 0 25px #c9a66b15;
+}
+
+#espaceRoulette h2 {
+  color: #e8c98e;
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+#espaceRoulette p {
+  color: #cbb6bd;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#modesRoulette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0;
+}
+
+#modesRoulette button {
+  background: #291923;
+  color: #e8c98e;
+  border: 1px solid #95754a;
+  border-radius: 14px;
+  padding: 14px 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#modesRoulette button.selectionne {
+  background: #c9a66b;
+  color: #160d14;
+  box-shadow: 0 0 15px #c9a66b55;
+}
+
+#rouletteSupport {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 30px auto;
+}
+
+#rouletteCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 25px #c9a66b35;
+}
+
+#rouletteFleche {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 28px solid #f5d89e;
+  z-index: 5;
+  filter: drop-shadow(0 2px 4px #000);
+}
+
+#boutonRoulette {
+  width: 100%;
+  background: linear-gradient(135deg, #e8c98e, #a68149);
+  color: #160d14;
+  border: none;
+  border-radius: 30px;
+  padding: 16px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#boutonRoulette:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#resultatRoulette {
+  margin-top: 25px;
+  padding: 22px;
+  background: linear-gradient(145deg, #391526, #190d15);
+  border: 1px solid #987748;
+  border-radius: 20px;
+  animation: apparitionRoulette 0.8s ease;
+}
+
+#emojiRoulette {
+  font-size: 50px;
+  margin-bottom: 10px;
+}
+
+#titreRoulette {
+  color: #e8c98e;
+  font-size: 23px;
+}
+
+@keyframes apparitionRoulette {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+</style>
 </body>
 </html>
 
