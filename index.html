@@ -298,11 +298,6 @@ function statut(texte) {
 }
 
 async function connecter() {
-   if (!cleNFCConnexion && !autorisationAppareilNFC) {
-        statut("🔒 Présente d'abord ta carte NFC.");
-        return;
-    }
-
     const { data, error } = await db.auth.signInWithPassword({
         email: el("email").value.trim(),
         password: el("password").value
@@ -314,29 +309,6 @@ async function connecter() {
     }
 
     el("password").value = "";
-
-    const verification = autorisationAppareilNFC
-    ? await db.rpc("ouvrir_session_appareil_nfc", {
-        cle_appareil: localStorage.getItem("cleAppareilNFC")
-    })
-    : await db.rpc("ouvrir_session_nfc", {
-        cle_carte: cleNFCConnexion
-    });
-
-autorisationAppareilNFC = null;
-
-    if (verification.error || verification.data !== true) {
-        await db.auth.signOut({ scope: "local" });
-
-        cleNFCConnexion = null;
-        typeNFCConnexion = null;
-
-        statut("🔴 Carte NFC non autorisée pour ce compte.");
-        return;
-    }
-
-    cleNFCConnexion = null;
-    typeNFCConnexion = null;
 
     await ouvrir(data.user);
 }
