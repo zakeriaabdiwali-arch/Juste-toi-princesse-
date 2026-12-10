@@ -288,7 +288,45 @@ input, textarea, select {
         transition: none;
     }
 }
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: #090809;
+    overscroll-behavior-x: none;
+}
 
+main, section, article, .card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+h1, h2, h3, p, button, a, summary {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+input, textarea, select, button, img, video {
+    max-width: 100%;
+}
+
+.card {
+    width: 100%;
+    max-width: 500px;
+    margin: 16px auto;
+    padding: 18px;
+}
+
+#publications {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+}
+
+#publications article {
+    width: 100%;
+}
 </style>
 
 </head>
