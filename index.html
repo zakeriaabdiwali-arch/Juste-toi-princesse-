@@ -527,6 +527,102 @@ body > p:not(#statut) {
 .carte-rendezvous .etiquette-categorie {
     color: #c5bddf;
 }
+ /* OUVRE-MOI QUAND */
+
+#espaceLettres {
+    background: linear-gradient(145deg, #21191d, #100d10);
+    border: 1px solid #b99a6050;
+    padding: 22px 14px;
+    border-radius: 24px;
+    margin: 24px auto;
+}
+
+.symbole-lettres {
+    font-size: 35px;
+    margin-bottom: 8px;
+}
+
+#espaceLettres > h2 {
+    font-size: 26px;
+    margin: 8px 0;
+    color: #e8c98e;
+}
+
+.description-lettres {
+    font-size: 13px;
+    color: #b9a58f;
+    margin-bottom: 24px;
+}
+
+#grilleLettres {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.enveloppe-privee {
+    background: linear-gradient(145deg, #302329, #191318);
+    border: 1px solid #b99a6060;
+    border-radius: 16px;
+    padding: 16px 8px;
+    margin: 0;
+    min-height: 130px;
+    color: #e8c98e;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+}
+
+.enveloppe-privee svg {
+    display: block;
+    width: 75px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 12px;
+}
+
+#lettreOuverte {
+    background: linear-gradient(145deg, #302329, #1b1419);
+    border: 1px solid #b99a60;
+    border-radius: 18px;
+    padding: 24px 16px;
+    margin-top: 20px;
+    animation: ouvertureLettre 0.5s ease;
+}
+
+#contenuLettre {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    line-height: 1.9;
+    color: #f0dcc8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.signature-lettre {
+    color: #e8c98e;
+    font-style: italic;
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+@keyframes ouvertureLettre {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #lettreOuverte {
+        animation: none;
+    }
+}
 </style>
 
 </head>
