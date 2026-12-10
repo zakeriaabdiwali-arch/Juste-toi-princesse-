@@ -2154,6 +2154,52 @@ if (utilisateur) {
 }
 
 </script>
+ <section id="espaceRoulette" hidden>
+
+  <h2>🎡 Le destin de notre amour</h2>
+
+  <p>
+    Et si on laissait le destin choisir
+    notre prochain moment à deux ?
+  </p>
+
+  <div id="modesRoulette">
+    <button onclick="choisirModeRoulette('amoureux')">
+      ❤️ Amoureux
+    </button>
+
+    <button onclick="choisirModeRoulette('passion')">
+      🔥 Passion
+    </button>
+
+    <button onclick="choisirModeRoulette('evasion')">
+      🚗 Évasion
+    </button>
+
+    <button onclick="choisirModeRoulette('surprise')">
+      🎁 Surprise
+    </button>
+  </div>
+
+  <div id="rouletteSupport">
+    <div id="rouletteFleche"></div>
+    <canvas id="rouletteCanvas"
+      width="340" height="340">
+    </canvas>
+  </div>
+
+  <button id="boutonRoulette"
+    onclick="tournerRoulette()">
+    ♡ Faire tourner le destin
+  </button>
+
+  <div id="resultatRoulette" hidden>
+    <div id="emojiRoulette"></div>
+    <h3 id="titreRoulette"></h3>
+    <p id="descriptionRoulette"></p>
+  </div>
+
+</section>
 </body>
 </html>
 
