@@ -1128,9 +1128,7 @@ messageVerrouNFC.innerHTML = `
 el("email").before(messageVerrouNFC);
 
 function actualiserVerrouNFC() {
-    const verrouille = !utilisateur &&
-    !cleNFCConnexion &&
-    !autorisationAppareilNFC;
+    const verrouille = false;
 
     messageVerrouNFC.style.display =
         verrouille ? "block" : "none";
