@@ -635,15 +635,7 @@ const titre = document.createElement("h2");
    } catch {}
   }
 
-  if(utilisateur.id === ADMIN) {
-  const bouton = document.createElement("button");
-  bouton.textContent = "🗑️";
-  bouton.title = "Supprimer la publication";
-  bouton.setAttribute("aria-label", "Supprimer la publication");
-  bouton.style.cssText = "display:block; width:44px; height:44px; padding:0; margin:0 0 10px auto; background:transparent; border:1px solid #705b35; border-radius:10px; font-size:20px;";
-  bouton.onclick = () => supprimer(item.id);
-  bloc.prepend(bouton);
-}
+
 
   el("publications").appendChild(bloc);
  }
