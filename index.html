@@ -2615,6 +2615,151 @@ if (utilisateur) {
 }
 
 </script>
+ <section id="gestionRoulette" hidden>
+
+  <h2>👑 Gestion de la roulette</h2>
+
+  <p>Personnalise vos prochains moments à deux.</p>
+
+  <label>Choisir une activité</label>
+
+  <select id="choixActiviteRoulette"
+    onchange="selectionnerActiviteRoulette()">
+    <option value="">＋ Nouvelle activité</option>
+  </select>
+
+  <label>Nom de l'activité</label>
+
+  <input id="adminTitreRoulette"
+    type="text"
+    placeholder="Ex : Balade nocturne">
+
+  <label>Description</label>
+
+  <textarea id="adminDescriptionRoulette"
+    rows="4"
+    placeholder="Décris votre moment à deux">
+  </textarea>
+
+  <label>Emoji</label>
+
+  <input id="adminEmojiRoulette"
+    type="text"
+    value="❤️">
+
+  <label>Catégorie</label>
+
+  <select id="adminCategorieRoulette">
+    <option value="amoureux">❤️ Amoureux</option>
+    <option value="passion">🔥 Passion</option>
+    <option value="evasion">🚗 Évasion</option>
+  </select>
+
+  <label class="rouletteCaseActive">
+
+    <input type="checkbox"
+      id="adminActiviteActive"
+      checked>
+
+    Activité disponible dans la roulette
+
+  </label>
+
+  <button onclick="enregistrerActiviteRoulette()">
+    ♡ Enregistrer l'activité
+  </button>
+
+  <button id="supprimerActiviteRoulette"
+    onclick="effacerActiviteRoulette()"
+    hidden>
+    Supprimer l'activité
+  </button>
+
+  <p id="statutGestionRoulette"></p>
+
+</section>
+
+<style>
+
+#gestionRoulette[hidden],
+#supprimerActiviteRoulette[hidden] {
+  display: none !important;
+}
+
+#gestionRoulette {
+  max-width: 480px;
+  margin: 25px auto;
+  padding: 22px;
+  box-sizing: border-box;
+  background: #160e14;
+  border: 1px solid #987748;
+  border-radius: 24px;
+  color: #e8c98e;
+}
+
+#gestionRoulette h2 {
+  color: #e8c98e;
+  text-align: center;
+}
+
+#gestionRoulette label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 8px;
+  color: #e8c98e;
+  font-size: 13px;
+}
+
+#gestionRoulette input:not([type="checkbox"]),
+#gestionRoulette textarea,
+#gestionRoulette select {
+  width: 100%;
+  box-sizing: border-box;
+  background: #25151f;
+  border: 1px solid #785c3d;
+  border-radius: 12px;
+  color: #f1dfbd;
+  padding: 13px;
+  font-size: 14px;
+}
+
+#gestionRoulette .rouletteCaseActive {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0;
+}
+
+#adminActiviteActive {
+  width: 18px;
+  accent-color: #c9a66b;
+}
+
+#gestionRoulette button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid #987748;
+  background: #c9a66b;
+  color: #160e14;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#gestionRoulette #supprimerActiviteRoulette {
+  background: #391526;
+  color: #e5a1b2;
+  border-color: #85394e;
+}
+
+#statutGestionRoulette {
+  text-align: center;
+  color: #e8c98e;
+  font-size: 13px;
+}
+
+</style>
 </body>
 </html>
 
