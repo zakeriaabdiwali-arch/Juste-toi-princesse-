@@ -896,7 +896,8 @@ panneauNFC.innerHTML = `
   <div id="listeNFC"></div>
 `;
 
-
+panneauNFC.style.setProperty("display", "none", "important");
+document.body.appendChild(panneauNFC);
 
 async function chargerCartesNFC() {
   const liste = document.getElementById("listeNFC");
