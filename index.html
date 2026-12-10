@@ -689,6 +689,39 @@ body > p:not(#statut) {
 </button>
 </section>
 <section id="publications"></section>
+ <section id="gestionLettres" class="card" hidden>
+
+    <h2>💌 Gestion des enveloppes</h2>
+
+    <p>Personnalise les lettres de ta princesse.</p>
+
+    <select id="choixLettre"
+        onchange="selectionnerLettre()">
+        <option value="">Nouvelle enveloppe</option>
+    </select>
+
+    <input id="adminTitreLettre"
+        type="text"
+        placeholder="Titre de l’enveloppe">
+
+    <textarea id="adminContenuLettre"
+        rows="6"
+        placeholder="Écris ta lettre d’amour...">
+    </textarea>
+
+    <label>
+        <input type="checkbox"
+            id="adminLettreActive" checked>
+        Enveloppe visible
+    </label>
+
+    <button onclick="enregistrerLettre()">
+        Enregistrer la lettre
+    </button>
+
+    <p id="statutLettre"></p>
+
+</section>
  <section id="espaceLettres" class="card" hidden>
 
     <div class="symbole-lettres">💌</div>
