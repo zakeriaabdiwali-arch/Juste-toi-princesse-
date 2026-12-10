@@ -355,6 +355,22 @@ input, textarea, select {
 </button>
 </section>
 <section id="publications"></section>
+<button id="ouvrirReglages" type="button"
+onclick="document.getElementById('reglages').hidden = false; document.getElementById('publications').hidden = true; this.hidden = true;">
+⚙️ Réglages
+</button>
+
+<section id="reglages" hidden>
+
+<h2>⚙️ Mes réglages</h2>
+
+<p>Personnalise ton petit univers.</p>
+
+<button type="button"
+onclick="document.getElementById('reglages').hidden = true; document.getElementById('publications').hidden = false; document.getElementById('ouvrirReglages').hidden = false;">
+← Retour à l'accueil
+</button>
+
 <section class="card" id="notifications">
   <h2>🔔 Ne manque aucune attention</h2>
   <p>Sois avertie lorsque ton prince te prépare quelque chose.</p>
