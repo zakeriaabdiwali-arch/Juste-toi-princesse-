@@ -2332,6 +2332,289 @@ if (utilisateur) {
 }
 
 </style>
+ <script>
+
+let activitesRoulette = [];
+let modeRoulette = "surprise";
+let angleRoulette = 0;
+let rotationEnCours = false;
+let activiteGagnante = null;
+
+async function chargerRoulette() {
+
+  el("espaceRoulette").hidden = true;
+
+  if (!utilisateur) return;
+
+  if (
+    utilisateur.id !== ADMIN &&
+    utilisateur.id !== PRINCESSE
+  ) return;
+
+  const { data, error } = await db
+    .from("roulette_activites")
+    .select("*")
+    .eq("actif", true)
+    .order("id");
+
+  if (error) {
+    console.error("Erreur roulette", error);
+    return;
+  }
+
+  activitesRoulette = data || [];
+
+  el("espaceRoulette").hidden = false;
+
+  choisirModeRoulette("surprise");
+}
+
+function obtenirActivitesRoulette() {
+
+  if (modeRoulette === "surprise") {
+    return activitesRoulette;
+  }
+
+  return activitesRoulette.filter(
+    a => a.categorie === modeRoulette
+  );
+}
+
+function choisirModeRoulette(mode) {
+
+  if (rotationEnCours) return;
+
+  modeRoulette = mode;
+  angleRoulette = 0;
+  activiteGagnante = null;
+
+  el("resultatRoulette").hidden = true;
+
+  document.querySelectorAll(
+    "#modesRoulette button"
+  ).forEach((bouton, index) => {
+
+    const modes = [
+      "amoureux",
+      "passion",
+      "evasion",
+      "surprise"
+    ];
+
+    bouton.classList.toggle(
+      "selectionne",
+      modes[index] === mode
+    );
+  });
+
+  dessinerRoulette();
+
+  el("boutonRoulette").disabled =
+    obtenirActivitesRoulette().length === 0;
+}
+
+function dessinerRoulette() {
+
+  const canvas = el("rouletteCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const activites = obtenirActivitesRoulette();
+  const nombre = activites.length;
+
+  const centre = 170;
+  const rayon = 162;
+
+  ctx.clearRect(0, 0, 340, 340);
+
+  if (!nombre) {
+
+    ctx.fillStyle = "#e8c98e";
+    ctx.font = "15px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+      "Aucune activité disponible",
+      centre,
+      centre
+    );
+
+    return;
+  }
+
+  const secteur = Math.PI * 2 / nombre;
+
+  activites.forEach((activite, i) => {
+
+    const debut =
+      angleRoulette + i * secteur - Math.PI / 2;
+
+    const fin = debut + secteur;
+
+    ctx.beginPath();
+    ctx.moveTo(centre, centre);
+
+    ctx.arc(
+      centre,
+      centre,
+      rayon,
+      debut,
+      fin
+    );
+
+    ctx.closePath();
+
+    ctx.fillStyle =
+      i % 2 === 0 ? "#532237" : "#25151f";
+
+    ctx.fill();
+
+    ctx.strokeStyle = "#c9a66b";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const milieu = debut + secteur / 2;
+
+    ctx.save();
+
+    ctx.translate(
+      centre + Math.cos(milieu) * 122,
+      centre + Math.sin(milieu) * 122
+    );
+
+    ctx.font =
+      nombre > 15 ? "18px Arial" : "28px Arial";
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(activite.emoji, 0, 0);
+
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(centre, centre, rayon, 0, Math.PI * 2);
+  ctx.strokeStyle = "#e8c98e";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(centre, centre, 32, 0, Math.PI * 2);
+  ctx.fillStyle = "#c9a66b";
+  ctx.fill();
+
+  ctx.font = "30px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.fillText("❤️", centre, centre);
+}
+
+function tournerRoulette() {
+
+  if (rotationEnCours) return;
+
+  const activites = obtenirActivitesRoulette();
+
+  if (!activites.length) return;
+
+  rotationEnCours = true;
+
+  el("boutonRoulette").disabled = true;
+  el("boutonRoulette").textContent =
+    "Le destin choisit...";
+
+  el("resultatRoulette").hidden = true;
+
+  const gagnant = Math.floor(
+    Math.random() * activites.length
+  );
+
+  const secteur =
+    Math.PI * 2 / activites.length;
+
+  const tour = Math.PI * 2;
+
+  const depart = angleRoulette;
+
+  const cible =
+    -(gagnant + 0.5) * secteur;
+
+  const distance =
+    ((cible - depart) % tour + tour) % tour;
+
+  const arrivee =
+    depart + 6 * tour + distance;
+
+  const duree = 5500;
+  const debut = performance.now();
+
+  function animer(maintenant) {
+
+    const progression = Math.min(
+      (maintenant - debut) / duree,
+      1
+    );
+
+    const ralentissement =
+      1 - Math.pow(1 - progression, 4);
+
+    angleRoulette =
+      depart +
+      (arrivee - depart) * ralentissement;
+
+    dessinerRoulette();
+
+    if (progression < 1) {
+
+      requestAnimationFrame(animer);
+
+    } else {
+
+      angleRoulette =
+        ((arrivee % tour) + tour) % tour;
+
+      dessinerRoulette();
+
+      activiteGagnante = activites[gagnant];
+
+      el("emojiRoulette").textContent =
+        activiteGagnante.emoji;
+
+      el("titreRoulette").textContent =
+        activiteGagnante.titre;
+
+      el("descriptionRoulette").textContent =
+        activiteGagnante.description;
+
+      el("resultatRoulette").hidden = false;
+
+      el("boutonRoulette").disabled = false;
+
+      el("boutonRoulette").textContent =
+        "♡ Relancer le destin";
+
+      rotationEnCours = false;
+    }
+  }
+
+  requestAnimationFrame(animer);
+}
+
+const ouvrirAvecRoulette = ouvrir;
+
+ouvrir = async function(user) {
+
+  await ouvrirAvecRoulette(user);
+
+  await chargerRoulette();
+};
+
+if (utilisateur) {
+  chargerRoulette();
+}
+
+</script>
 </body>
 </html>
 
