@@ -1898,6 +1898,155 @@ styleLettres.textContent = `
 document.head.appendChild(styleLettres);
 
 </script>
+ <script>
+
+let lettresAdmin = [];
+
+async function chargerGestionLettres() {
+
+    if (!utilisateur || utilisateur.id !== ADMIN) {
+        el("gestionLettres").hidden = true;
+        return;
+    }
+
+    const { data, error } = await db
+        .from("lettres_privees")
+        .select("*")
+        .order("id", { ascending: true });
+
+    if (error) {
+        el("statutLettre").textContent = error.message;
+        return;
+    }
+
+    lettresAdmin = data || [];
+
+    const choix = el("choixLettre");
+
+    choix.replaceChildren(
+        new Option("Nouvelle enveloppe", "")
+    );
+
+    lettresAdmin.forEach(lettre => {
+        choix.add(new Option(
+            lettre.titre + (lettre.actif ? "" : " (masquée)"),
+            lettre.id
+        ));
+    });
+
+    el("gestionLettres").hidden = false;
+
+    selectionnerLettre();
+}
+
+function selectionnerLettre() {
+
+    const lettre = lettresAdmin.find(
+        l => String(l.id) === el("choixLettre").value
+    );
+
+    el("adminTitreLettre").value = lettre?.titre || "";
+    el("adminContenuLettre").value = lettre?.contenu || "";
+    el("adminLettreActive").checked = lettre?.actif ?? true;
+}
+
+async function enregistrerLettre() {
+
+    if (!utilisateur || utilisateur.id !== ADMIN) return;
+
+    const id = el("choixLettre").value;
+
+    const lettre = {
+        titre: el("adminTitreLettre").value.trim(),
+        contenu: el("adminContenuLettre").value.trim(),
+        actif: el("adminLettreActive").checked
+    };
+
+    if (!lettre.titre || !lettre.contenu) {
+        el("statutLettre").textContent =
+            "Merci de compléter le titre et la lettre.";
+        return;
+    }
+
+    el("statutLettre").textContent = "Enregistrement...";
+
+    let resultat;
+
+    if (id) {
+        resultat = await db
+            .from("lettres_privees")
+            .update(lettre)
+            .eq("id", id)
+            .select("id")
+            .single();
+    } else {
+        resultat = await db
+            .from("lettres_privees")
+            .insert(lettre)
+            .select("id")
+            .single();
+    }
+
+    if (resultat.error) {
+        el("statutLettre").textContent =
+            resultat.error.message;
+        return;
+    }
+
+    await chargerGestionLettres();
+
+    el("choixLettre").value = String(resultat.data.id);
+
+    selectionnerLettre();
+
+    await chargerLettres();
+
+    el("statutLettre").textContent =
+        "❤️ Lettre enregistrée avec succès !";
+}
+
+const ouvrirAvecLettres = ouvrir;
+
+ouvrir = async function(user) {
+
+    await ouvrirAvecLettres(user);
+
+    await chargerGestionLettres();
+};
+
+if (utilisateur) {
+    chargerGestionLettres();
+}
+
+</script>
+
+<style>
+
+#gestionLettres {
+    border: 1px solid #b99a6060;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #21191d, #100d10);
+}
+
+#gestionLettres h2 {
+    color: #e8c98e;
+}
+
+#gestionLettres input[type="checkbox"] {
+    width: 20px;
+    accent-color: #c9a66b;
+}
+
+#statutLettre {
+    color: #e8c98e;
+    font-size: 13px;
+}
+
+body:has(#reglages:not([hidden])) #gestionLettres {
+    display: none !important;
+}
+
+</style>
 </body>
 </html>
 
