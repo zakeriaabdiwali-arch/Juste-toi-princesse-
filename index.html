@@ -3911,6 +3911,215 @@ boutonConnexionFaceID.onclick = async function () {
 
 };
 </script>
+<style>
+#espaceBattements {
+    text-align: center;
+    padding: 25px 15px;
+    margin: 20px auto;
+    max-width: 440px;
+}
+
+#coeurInteractif {
+    display: block;
+    font-size: 85px;
+    width: 130px;
+    height: 130px;
+    margin: 15px auto;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    animation: battementRomantique 1.5s infinite;
+    cursor: pointer;
+    filter: drop-shadow(0 0 15px #a52b50);
+}
+
+@keyframes battementRomantique {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.12); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+    60% { transform: scale(1); }
+}
+
+#coeurInteractif.battementRecu {
+    animation: battementRomantique 0.5s infinite;
+    filter: drop-shadow(0 0 35px #ff315c);
+}
+
+#titreBattements {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: #e8c77b;
+}
+
+#descriptionBattements {
+    font-size: 14px;
+    font-style: italic;
+    color: #c9a5b3;
+}
+
+#statutBattements {
+    min-height: 25px;
+    font-size: 13px;
+    color: #e8c77b;
+}
+
+body:has(#reglages:not([hidden])) #espaceBattements {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #coeurInteractif,
+    #coeurInteractif.battementRecu {
+        animation: none;
+    }
+}
+</style>
+
+<script>
+const espaceBattements = document.createElement("section");
+
+espaceBattements.id = "espaceBattements";
+espaceBattements.className = "card";
+espaceBattements.hidden = true;
+
+espaceBattements.innerHTML = `
+    <button type="button"
+        id="coeurInteractif"
+        aria-label="Envoyer un battement de cœur">
+        ❤️‍🔥
+    </button>
+
+    <h2 id="titreBattements"></h2>
+
+    <p id="descriptionBattements"></p>
+
+    <button type="button"
+        id="envoyerBattement">
+    </button>
+
+    <p id="statutBattements" role="status"></p>
+`;
+
+el("bienvenue").after(espaceBattements);
+
+function personnaliserBattements() {
+
+    if (!utilisateur ||
+        ![ADMIN, PRINCESSE].includes(utilisateur.id)) {
+        espaceBattements.hidden = true;
+        return;
+    }
+
+    espaceBattements.hidden = false;
+
+    if (utilisateur.id === ADMIN) {
+
+        el("titreBattements").textContent =
+            "Mon cœur appartient à Juliana.";
+
+        el("descriptionBattements").textContent =
+            "Chaque battement lui est destiné.";
+
+        el("envoyerBattement").textContent =
+            "❤️ Envoyer un battement à ma princesse";
+
+    } else {
+
+        el("titreBattements").textContent =
+            "Mon cœur bat pour toi, Juliana.";
+
+        el("descriptionBattements").textContent =
+            "Même loin de toi, chaque battement me rapproche de toi.";
+
+        el("envoyerBattement").textContent =
+            "❤️ Envoyer un battement à mon prince";
+
+    }
+}
+
+let envoiBattementEnCours = false;
+let animationBattement = null;
+
+function animerBattement() {
+
+    clearTimeout(animationBattement);
+
+    el("coeurInteractif").classList.add("battementRecu");
+
+    animationBattement = setTimeout(() => {
+        el("coeurInteractif").classList.remove("battementRecu");
+    }, 5000);
+
+}
+
+async function envoyerBattementAmour() {
+
+    if (!utilisateur || envoiBattementEnCours) return;
+
+    envoiBattementEnCours = true;
+
+    el("envoyerBattement").disabled = true;
+    el("coeurInteractif").disabled = true;
+
+    el("statutBattements").textContent =
+        "Ton cœur lui envoie une pensée...";
+
+    try {
+
+        const { data, error } =
+            await db.rpc("envoyer_battement_coeur");
+
+        if (error) throw error;
+
+        if (!data?.succes) {
+
+            el("statutBattements").textContent =
+                data?.erreur || "Envoi impossible.";
+
+            return;
+        }
+
+        animerBattement();
+
+        el("statutBattements").textContent =
+            "Ton battement a été envoyé avec amour ❤️";
+
+    } catch (error) {
+
+        el("statutBattements").textContent =
+            "Impossible d'envoyer ton battement.";
+
+    } finally {
+
+        envoiBattementEnCours = false;
+        el("envoyerBattement").disabled = false;
+        el("coeurInteractif").disabled = false;
+
+    }
+}
+
+el("coeurInteractif").onclick =
+    envoyerBattementAmour;
+
+el("envoyerBattement").onclick =
+    envoyerBattementAmour;
+
+const ouvrirAvantBattements = ouvrir;
+
+ouvrir = async function(user) {
+
+    await ouvrirAvantBattements(user);
+
+    personnaliserBattements();
+
+};
+
+if (utilisateur) {
+    personnaliserBattements();
+}
+</script> 
 </body>
 </html>
 
