@@ -3782,6 +3782,75 @@ el("renouvelerCode").onclick = genererCodeAmour;
 el("fermerCode").onclick = () => fermerCodeAmour();
 
 </script>
+ <script>
+const securiteFaceID = document.createElement("section");
+
+securiteFaceID.className = "card";
+securiteFaceID.id = "securiteFaceID";
+
+securiteFaceID.innerHTML = `
+    <h2>🔐 Sécurité et Face ID</h2>
+
+    <p>Protège ton univers privé avec
+    la reconnaissance de ton visage.</p>
+
+    <button type="button" id="activerFaceID">
+        Activer Face ID
+    </button>
+
+    <p id="statutFaceID" role="status"
+        style="font-size:13px;color:#e8c77b;">
+    </p>
+`;
+
+el("reglages").insertBefore(
+    securiteFaceID,
+    document.querySelector(
+        'button[onclick="deconnecter()"]'
+    )
+);
+
+el("activerFaceID").onclick = async function () {
+
+    if (!utilisateur) return;
+
+    const bouton = el("activerFaceID");
+    const info = el("statutFaceID");
+
+    if (!window.PublicKeyCredential) {
+        info.textContent =
+            "Cet appareil ne prend pas en charge les clés d'accès.";
+        return;
+    }
+
+    bouton.disabled = true;
+
+    info.textContent =
+        "Enregistrement de ta clé d'accès...";
+
+    try {
+
+        const { data, error } =
+            await db.auth.registerPasskey();
+
+        if (error) throw error;
+
+        info.textContent =
+            "❤️ Ta clé d'accès est enregistrée !";
+
+    } catch (error) {
+
+        info.textContent =
+            "Activation impossible : " + error.message;
+
+    } finally {
+
+        bouton.disabled = false;
+
+    }
+
+};
+</script>
 </body>
 </html>
 
