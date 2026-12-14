@@ -4545,6 +4545,24 @@ deconnecter = async function() {
 
 afficherGestionComptePrincesse();
 </script>
+ <script>
+const verificationCles = document.createElement("p");
+
+verificationCles.style.cssText =
+    "font-size:13px;color:#e8c77b;";
+
+verificationCles.textContent =
+    "Gestion des clés d'accès : " +
+    (
+        typeof db.auth.listPasskeys === "function"
+        ? "Disponible"
+        : "À vérifier"
+    );
+
+el("securiteFaceID").appendChild(
+    verificationCles
+);
+</script>
 </body>
 </html>
 
