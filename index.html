@@ -3176,7 +3176,20 @@ body:has(#reglages:not([hidden])) #gestionRoulette {
 const coeurConnexion = document.createElement("div");
 
 coeurConnexion.className = "coeur-connexion";
-coeurConnexion.textContent = "❤️‍🔥";
+coeurConnexion.innerHTML = `
+    <div>❤️‍🔥</div>
+    <div style="
+        font-family: Georgia, serif;
+        font-size: 32px;
+        font-style: italic;
+        font-weight: 400;
+        color: #e8c77b;
+        letter-spacing: 4px;
+        margin-top: 15px;
+        text-align: center;
+        text-shadow: 0 0 15px rgba(232, 199, 123, 0.4);
+    ">Juliana</div>
+`;
 coeurConnexion.setAttribute("aria-hidden", "true");
 
 document.getElementById("connexion")
