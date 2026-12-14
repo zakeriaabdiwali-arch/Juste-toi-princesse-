@@ -4554,7 +4554,7 @@ verificationCles.style.cssText =
 verificationCles.textContent =
     "Gestion des clés d'accès : " +
     (
-        typeof db.auth.listPasskeys === "function"
+      typeof db.auth.passkey?.list !== "function"
         ? "Disponible"
         : "À vérifier"
     );
@@ -4746,7 +4746,7 @@ el("actualiserClesFaceID").onclick = async function() {
     try {
 
         const { data, error } =
-            await db.auth.listPasskeys();
+           await db.auth.passkey.list();
 
         if (error) throw error;
 
