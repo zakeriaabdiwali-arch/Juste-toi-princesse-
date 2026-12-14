@@ -4199,6 +4199,90 @@ if (utilisateur) {
     ecouterBattements();
 }
 </script>
+ <script>
+envoyerBattementAmour = async function() {
+
+    if (!utilisateur || envoiBattementEnCours) return;
+
+    envoiBattementEnCours = true;
+
+    el("envoyerBattement").disabled = true;
+    el("coeurInteractif").disabled = true;
+
+    el("statutBattements").textContent =
+        "Ton cœur lui envoie une pensée...";
+
+    try {
+
+        const { data, error } =
+            await db.rpc("envoyer_battement_coeur");
+
+        if (error) throw error;
+
+        if (!data?.succes) {
+
+            el("statutBattements").textContent =
+                data?.erreur || "Envoi impossible.";
+
+            return;
+        }
+
+        animerBattement();
+
+        el("statutBattements").textContent =
+            "Ton battement a été envoyé avec amour ❤️";
+
+        try {
+
+            const notification =
+                await db.functions.invoke(
+                    "envoyer-notification",
+                    {
+                        body: {
+                            type: "battement_coeur",
+                            battement_id: data.id
+                        }
+                    }
+                );
+
+            if (
+                notification.error ||
+                !notification.data?.success
+            ) {
+
+                el("statutBattements").textContent =
+                    "Battement envoyé ❤️ Notification indisponible.";
+
+            }
+
+        } catch (erreurNotification) {
+
+            el("statutBattements").textContent =
+                "Battement envoyé ❤️ Notification indisponible.";
+
+        }
+
+    } catch (error) {
+
+        el("statutBattements").textContent =
+            "Impossible d'envoyer ton battement.";
+
+    } finally {
+
+        envoiBattementEnCours = false;
+
+        el("envoyerBattement").disabled = false;
+        el("coeurInteractif").disabled = false;
+
+    }
+};
+
+el("coeurInteractif").onclick =
+    envoyerBattementAmour;
+
+el("envoyerBattement").onclick =
+    envoyerBattementAmour;
+</script>
 </body>
 </html>
 
