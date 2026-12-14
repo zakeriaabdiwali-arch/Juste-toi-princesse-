@@ -4120,6 +4120,85 @@ if (utilisateur) {
     personnaliserBattements();
 }
 </script> 
+ <script>
+let canalBattements = null;
+
+async function ecouterBattements() {
+
+    if (canalBattements) {
+        await db.removeChannel(canalBattements);
+        canalBattements = null;
+    }
+
+    if (!utilisateur) return;
+
+    const identifiant = utilisateur.id;
+
+    canalBattements = db
+        .channel("battements-" + identifiant)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "battements_coeur",
+                filter: "destinataire=eq." + identifiant
+            },
+            (evenement) => {
+
+                if (!utilisateur ||
+                    utilisateur.id !== identifiant ||
+                    evenement.new.destinataire !== identifiant) {
+                    return;
+                }
+
+                animerBattement();
+
+                if (identifiant === ADMIN) {
+
+                    el("statutBattements").textContent =
+                        "Ta princesse t'envoie un battement de son cœur ❤️";
+
+                } else {
+
+                    el("statutBattements").textContent =
+                        "Ton prince pense à toi. Son cœur bat pour toi ❤️";
+
+                }
+
+            }
+        )
+        .subscribe();
+
+}
+
+const ouvrirAvantReceptionBattements = ouvrir;
+
+ouvrir = async function(user) {
+
+    await ouvrirAvantReceptionBattements(user);
+
+    await ecouterBattements();
+
+};
+
+const deconnecterAvantBattements = deconnecter;
+
+deconnecter = async function() {
+
+    if (canalBattements) {
+        await db.removeChannel(canalBattements);
+        canalBattements = null;
+    }
+
+    await deconnecterAvantBattements();
+
+};
+
+if (utilisateur) {
+    ecouterBattements();
+}
+</script>
 </body>
 </html>
 
