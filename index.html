@@ -964,63 +964,28 @@ if (
     titreSurprise.textContent = "🎁 Une surprise pour toi ❤️";
     bloc.appendChild(titreSurprise);
 
-    const info = document.createElement("p");
-    info.textContent = "Ma princesse, saisis ton mot de passe pour découvrir ta surprise.";
-    bloc.appendChild(info);
+const info = document.createElement("p");
 
-    const motDePasse = document.createElement("input");
-    motDePasse.type = "password";
-    motDePasse.placeholder = "Ton mot de passe";
-    motDePasse.autocomplete = "current-password";
-    bloc.appendChild(motDePasse);
+info.textContent =
+    "Ma princesse, un petit code secret protège ta surprise.";
 
-    const bouton = document.createElement("button");
-    bouton.textContent = "Découvrir ma surprise ❤️";
-    bloc.appendChild(bouton);
+bloc.appendChild(info);
 
-    const resultat = document.createElement("p");
-    bloc.appendChild(resultat);
+const bouton = document.createElement("button");
 
-    bouton.onclick = async () => {
-        if (!motDePasse.value) {
-            resultat.textContent = "Saisis ton mot de passe.";
-            return;
-        }
+bouton.textContent = "🔐 Découvrir ma surprise";
 
-        bouton.disabled = true;
-        resultat.textContent = "Vérification en cours...";
+bloc.appendChild(bouton);
 
-        try {
-            const { data: ouverture, error } =
-                await db.functions.invoke("deverrouiller-surprise", {
-                    body: {
-                        surprise_id: Number(item.id),
-                        password: motDePasse.value
-                    }
-                });
-
-            if (error || !ouverture?.succes) {
-    let detail = ouverture?.erreur || error?.message;
-
-    try {
-        const diagnostic = await error.context.json();
-        detail = diagnostic.erreur || diagnostic.message || detail;
-    } catch {}
-
-    resultat.textContent = detail || "Erreur inconnue";
-    return;
-}
-
-            resultat.textContent = "Surprise déverrouillée ❤️";
+bouton.onclick = async () => {
+    await ouvrirCodeAmour(
+        "surprise",
+        Number(item.id),
+        async () => {
             await charger();
-
-        } catch {
-            resultat.textContent = "Une erreur est survenue. Réessaie.";
-        } finally {
-            motDePasse.value = "";
-            bouton.disabled = false;
         }
-    };
+    );
+};
 
     const rappel = document.createElement("p");
     rappel.textContent = "Tu n'auras besoin de la déverrouiller qu'une seule fois.";
@@ -3760,76 +3725,7 @@ el("renouvelerCode").onclick = genererCodeAmour;
 
 el("fermerCode").onclick = () => fermerCodeAmour();
 
-</script>
- <script>
-const observateurSurprisesAmour = new MutationObserver(() => {
 
-    if (utilisateur?.id !== PRINCESSE) return;
-
-    document.querySelectorAll(
-        "#publications .carte-surprise"
-    ).forEach(bloc => {
-
-        if (bloc.dataset.codeAmourInstalle) return;
-
-        const ancienChamp = bloc.querySelector(
-            'input[type="password"]'
-        );
-
-        if (!ancienChamp) return;
-
-        const ancienBouton = bloc.querySelector("button");
-
-        if (!ancienBouton) return;
-
-        bloc.dataset.codeAmourInstalle = "1";
-
-        ancienChamp.hidden = true;
-        ancienBouton.hidden = true;
-
-        const bouton = document.createElement("button");
-
-        bouton.textContent = "🔐 Ouvrir ma surprise";
-
-        bouton.onclick = async () => {
-
-            const { data, error } = await db.rpc(
-                "surprises_verrouillees"
-            );
-
-            if (error) {
-                statut("Surprise indisponible.");
-                return;
-            }
-
-            const surprisesDisponibles = (data || []).filter(
-                surprise =>
-                    !surprise.date_deblocage ||
-                    new Date(surprise.date_deblocage).getTime()
-                        <= Date.now()
-            );
-
-            if (surprisesDisponibles.length !== 1) {
-                statut(
-                    "Identification de la surprise nécessaire."
-                );
-                return;
-            }
-
-            await ouvrirCodeAmour(
-                "surprise",
-                Number(surprisesDisponibles[0].id),
-                async () => {
-                    await charger();
-                }
-            );
-        };
-
-        bloc.appendChild(bouton);
-    });
-});
-
-</script>
 </body>
 </html>
 
