@@ -3761,6 +3761,75 @@ el("renouvelerCode").onclick = genererCodeAmour;
 el("fermerCode").onclick = () => fermerCodeAmour();
 
 </script>
+ <script>
+const observateurSurprisesAmour = new MutationObserver(() => {
+
+    if (utilisateur?.id !== PRINCESSE) return;
+
+    document.querySelectorAll(
+        "#publications .carte-surprise"
+    ).forEach(bloc => {
+
+        if (bloc.dataset.codeAmourInstalle) return;
+
+        const ancienChamp = bloc.querySelector(
+            'input[type="password"]'
+        );
+
+        if (!ancienChamp) return;
+
+        const ancienBouton = bloc.querySelector("button");
+
+        if (!ancienBouton) return;
+
+        bloc.dataset.codeAmourInstalle = "1";
+
+        ancienChamp.hidden = true;
+        ancienBouton.hidden = true;
+
+        const bouton = document.createElement("button");
+
+        bouton.textContent = "🔐 Ouvrir ma surprise";
+
+        bouton.onclick = async () => {
+
+            const { data, error } = await db.rpc(
+                "surprises_verrouillees"
+            );
+
+            if (error) {
+                statut("Surprise indisponible.");
+                return;
+            }
+
+            const surprisesDisponibles = (data || []).filter(
+                surprise =>
+                    !surprise.date_deblocage ||
+                    new Date(surprise.date_deblocage).getTime()
+                        <= Date.now()
+            );
+
+            if (surprisesDisponibles.length !== 1) {
+                statut(
+                    "Identification de la surprise nécessaire."
+                );
+                return;
+            }
+
+            await ouvrirCodeAmour(
+                "surprise",
+                Number(surprisesDisponibles[0].id),
+                async () => {
+                    await charger();
+                }
+            );
+        };
+
+        bloc.appendChild(bouton);
+    });
+});
+
+</script>
 </body>
 </html>
 
