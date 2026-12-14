@@ -1284,9 +1284,12 @@ async function modifierEmail() {
     return;
   }
 
-  const { error } = await db.auth.updateUser({
-    email: email
-  });
+ const { error } = await db.auth.updateUser(
+    { email: email },
+    {
+        emailRedirectTo: "https://zakeriaabdiwali-arch.github.io/Juste-toi-princesse-/"
+    }
+);
 
   info.textContent = error
     ? error.message
