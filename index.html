@@ -7,7 +7,7 @@
 <title>Juste toi, princesse</title>
 <link rel="apple-touch-icon" href="./Couronne%20dor%C3%A9e%20sur%20marbre%20noir.png">
 <link rel="icon" type="image/png" href="./Couronne%20dor%C3%A9e%20sur%20marbre%20noir.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <style>
 
 #conversation {
@@ -811,10 +811,13 @@ const db = supabase.createClient(
     "https://gwefnewhvfdlbmlwgzhg.supabase.co",
     "sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ",
     {
-        auth: {
-            persistSession: false,
-            autoRefreshToken: true
-        }
+       auth: {
+    persistSession: false,
+    autoRefreshToken: true,
+    experimental: {
+        passkey: true
+    }
+}
     }
 );
 const ADMIN = "01029cf4-6ad8-4891-b1d9-03aae3054021";
