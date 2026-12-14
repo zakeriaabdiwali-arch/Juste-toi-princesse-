@@ -886,10 +886,26 @@ if (erreurSurprises) {
   statut(erreurSurprises.message);
 }
 
+const expirations = new Map();
+let erreurExpiration = false;
+if (utilisateur.id === PRINCESSE) {
+  const resultat = await db.rpc("expiration_surprises");
+  erreurExpiration = Boolean(resultat.error);
+  if (erreurExpiration) statut("Impossible de vérifier la durée des surprises. Réessaie en actualisant.");
+  for (const ligne of resultat.data || []) {
+    expirations.set(String(ligne.surprise_id), Date.parse(ligne.expiration));
+  }
+}
 if (surprises && utilisateur.id !== ADMIN) {
   data.unshift(...surprises);
 }
  for(const item of data) {
+  const expiration = expirations.get(String(item.id));
+  if (item.categorie === "surprise" && (
+    item.actif === false ||
+    (utilisateur.id === PRINCESSE && (erreurExpiration || erreurSurprises ||
+      (Number.isFinite(expiration) && expiration <= Date.now())))
+  )) continue;
   const bloc = document.createElement("article");
  bloc.className = "card carte-" + item.categorie;
 
@@ -961,7 +977,7 @@ if (
  
 if (
     utilisateur.id !== ADMIN &&
-    surprises?.some(s => s.id === item.id)
+    surprises?.some(s => String(s.id) === String(item.id))
 ) {
     const titreSurprise = document.createElement("h2");
     titreSurprise.textContent = "🎁 Une surprise pour toi ❤️";
@@ -991,7 +1007,7 @@ bouton.onclick = async () => {
 };
 
     const rappel = document.createElement("p");
-    rappel.textContent = "Tu n'auras besoin de la déverrouiller qu'une seule fois.";
+    rappel.textContent = "Après son premier déverrouillage, ta surprise sera disponible pendant 24 heures.";
     rappel.style.fontSize = "12px";
     bloc.appendChild(rappel);
 
@@ -1034,6 +1050,32 @@ const titre = document.createElement("h2");
 
 
   el("publications").appendChild(bloc);
+  if (item.categorie === "surprise" && utilisateur.id === PRINCESSE && Number.isFinite(expiration)) {
+    const panneau = document.createElement("div");
+    panneau.style.cssText = "margin-top:22px;padding:16px;border:1px solid #b99a6070;border-radius:16px;background:#35101f;text-align:center;";
+    const titreDuree = document.createElement("p");
+    titreDuree.textContent = "♡ Un instant éphémère";
+    const compteur = document.createElement("div");
+    compteur.style.cssText = "font-size:25px;color:#e8c98e;font-variant-numeric:tabular-nums;";
+    const info = document.createElement("p");
+    info.textContent = "Profite de cet instant, ma princesse. Cette surprise disparaîtra à la fin du compte à rebours.";
+    info.style.fontSize = "12px";
+    panneau.append(titreDuree, compteur, info);
+    bloc.appendChild(panneau);
+    let timer;
+    const actualiserExpiration = () => {
+      const reste = Math.ceil((expiration - Date.now()) / 1000);
+      if (!bloc.isConnected || reste <= 0) {
+        clearInterval(timer);
+        bloc.remove();
+        return;
+      }
+      const format = n => String(n).padStart(2, "0");
+      compteur.textContent = `${format(Math.floor(reste / 3600))} h : ${format(Math.floor(reste / 60) % 60)} min : ${format(reste % 60)} s`;
+    };
+    timer = setInterval(actualiserExpiration, 1000);
+    actualiserExpiration();
+  }
  }
 
  
@@ -4561,5 +4603,3 @@ afficherGestionComptePrincesse();
 
 </body>
 </html>
-
-
