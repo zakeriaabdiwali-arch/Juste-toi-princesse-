@@ -3176,6 +3176,47 @@ body:has(#reglages:not([hidden])) #gestionRoulette {
     display: none !important;
 }
 </style>
+ <style>
+.coeur-connexion {
+    font-size: 65px;
+    line-height: 1.5;
+    margin: 5px auto 15px;
+    text-align: center;
+    animation: battementAmour 1.8s infinite;
+    filter: drop-shadow(0 0 18px #ff315b);
+}
+
+@keyframes battementAmour {
+    0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 12px #ff315b);
+    }
+    15%, 45% {
+        transform: scale(1.18);
+        filter: drop-shadow(0 0 30px #ff315b);
+    }
+    30%, 65% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coeur-connexion {
+        animation: none;
+    }
+}
+</style>
+
+<script>
+const coeurConnexion = document.createElement("div");
+
+coeurConnexion.className = "coeur-connexion";
+coeurConnexion.textContent = "❤️";
+coeurConnexion.setAttribute("aria-hidden", "true");
+
+document.getElementById("connexion")
+    .prepend(coeurConnexion);
+</script>
 </body>
 </html>
 
