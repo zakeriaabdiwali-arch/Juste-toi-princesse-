@@ -3391,12 +3391,15 @@ async function appelerCodeAmour(body) {
 function actualiserTempsCode() {
     if (!demandeCodeAmour) return;
 
-    const secondes = Math.max(
-        0,
-        Math.ceil(
-            (demandeCodeAmour.expiration - Date.now()) / 1000
-        )
-    );
+    const expiration = demandeCodeAmour.expiration;
+    const codeGenere =
+        Number.isFinite(expiration) && expiration > 0;
+
+    const secondes = codeGenere
+        ? Math.max(0, Math.ceil(
+            (expiration - Date.now()) / 1000
+        ))
+        : 0;
 
     const minutes = String(
         Math.floor(secondes / 60)
@@ -3406,8 +3409,9 @@ function actualiserTempsCode() {
         secondes % 60
     ).padStart(2, "0");
 
-    el("tempsCode").textContent =
-        `${minutes}:${reste}`;
+    el("tempsCode").textContent = codeGenere
+        ? `${minutes}:${reste}`
+        : "--:--";
 
     el("renouvelerCode").disabled =
         secondes > 0 || verificationCodeAmour;
@@ -3415,7 +3419,7 @@ function actualiserTempsCode() {
     if (secondes === 0) {
         el("codeAffiche").textContent = "------";
 
-        if (!verificationCodeAmour) {
+        if (codeGenere && !verificationCodeAmour) {
             el("statutCode").textContent =
                 "Ton code a expiré. Génère un nouveau code.";
         }
@@ -3423,6 +3427,7 @@ function actualiserTempsCode() {
 
     casesAmour.forEach(c => {
         c.disabled =
+            !codeGenere ||
             secondes === 0 ||
             demandeCodeAmour.bloque ||
             verificationCodeAmour;
