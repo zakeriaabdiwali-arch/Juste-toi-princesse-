@@ -1,0 +1,31 @@
+name: "Gardien de notre amour"
+
+on:
+  schedule:
+    - cron: '0 7,13,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verification Supabase
+        run: |
+          REPONSE=$(curl --fail --silent --show-error \
+            --max-time 30 \
+            --retry 2 \
+            --request POST \
+            'https://gwefnewhvfdlbmlwgzhg.supabase.co/rest/v1/rpc/gardien_amour' \
+            --header 'apikey: sb_publishable_sYRUGMZqcGsOU7xeFJN_xw_6lKo9iGJ' \
+            --header 'Content-Type: application/json' \
+            --data '{}')
+
+          echo "$REPONSE"
+
+          echo "$REPONSE" | jq -e '.status == "ok"'
+
+          echo "Gardien de notre amour : Supabase operationnel"
