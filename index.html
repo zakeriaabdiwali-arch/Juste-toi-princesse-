@@ -3851,6 +3851,66 @@ el("activerFaceID").onclick = async function () {
 
 };
 </script>
+ <script>
+const boutonConnexionFaceID = document.createElement("button");
+
+boutonConnexionFaceID.id = "connexionFaceID";
+boutonConnexionFaceID.type = "button";
+
+boutonConnexionFaceID.innerHTML = `
+    <span style="font-size:30px;">🔐</span>
+    <br>
+    Se connecter avec Face ID
+`;
+
+boutonConnexionFaceID.style.cssText = `
+    background: linear-gradient(145deg,#302329,#191318);
+    color: #e8c77b;
+    border: 1px solid #b99a60;
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 20px;
+    font-size: 16px;
+`;
+
+el("connexion").appendChild(boutonConnexionFaceID);
+
+boutonConnexionFaceID.onclick = async function () {
+
+    if (!window.PublicKeyCredential) {
+        statut("Cet appareil ne prend pas en charge les clés d'accès.");
+        return;
+    }
+
+    boutonConnexionFaceID.disabled = true;
+
+    statut("Identification sécurisée...");
+
+    try {
+
+        const { data, error } =
+            await db.auth.signInWithPasskey();
+
+        if (error) throw error;
+
+        if (!data?.user) {
+            throw new Error("Utilisateur non identifié.");
+        }
+
+        await ouvrir(data.user);
+
+    } catch (error) {
+
+        statut("Connexion Face ID impossible : " + error.message);
+
+    } finally {
+
+        boutonConnexionFaceID.disabled = false;
+
+    }
+
+};
+</script>
 </body>
 </html>
 
