@@ -3492,21 +3492,27 @@ async function ouvrirCodeAmour(type, id, apresOuverture) {
 }
 
 async function genererCodeAmour() {
+
     if (!demandeCodeAmour || verificationCodeAmour) return;
 
     if (Date.now() < demandeCodeAmour.expiration) return;
 
     verificationCodeAmour = true;
 
+    demandeCodeAmour.expiration = 0;
+    demandeCodeAmour.bloque = false;
+
+    el("codeAffiche").textContent = "------";
+
     el("statutCode").textContent =
         "Ton code secret se prépare...";
 
-    el("renouvelerCode").disabled = true;
-    el("validerCode").disabled = true;
+    viderCasesAmour();
 
-    casesAmour.forEach(c => c.disabled = true);
+    actualiserTempsCode();
 
     try {
+
         const resultat = await appelerCodeAmour({
             action: "generer",
             type: demandeCodeAmour.type,
@@ -3518,16 +3524,49 @@ async function genererCodeAmour() {
             return;
         }
 
+        const expiration = Date.parse(
+            resultat.expires_at
+        );
+
         if (!resultat.succes) {
-            el("statutCode").textContent =
-                resultat.erreur || "Génération impossible.";
+
+            if (
+                Number.isFinite(expiration) &&
+                expiration > Date.now()
+            ) {
+
+                demandeCodeAmour.expiration =
+                    expiration;
+
+                demandeCodeAmour.bloque = true;
+
+                el("statutCode").textContent =
+                    "Un code est déjà actif. Attends la fin du compte à rebours pour en générer un nouveau.";
+
+            } else {
+
+                el("statutCode").textContent =
+                    resultat.erreur ||
+                    "Génération impossible.";
+
+            }
+
             return;
         }
 
-        demandeCodeAmour.expiration =
-            new Date(resultat.expires_at).getTime();
+        if (
+            !/^[0-9]{6}$/.test(resultat.code) ||
+            !Number.isFinite(expiration) ||
+            expiration <= Date.now()
+        ) {
 
-        demandeCodeAmour.bloque = false;
+            el("statutCode").textContent =
+                "Le serveur a renvoyé un code ou une expiration invalide.";
+
+            return;
+        }
+
+        demandeCodeAmour.expiration = expiration;
 
         memoireCodesAmour.set(
             cleCodeAmour(
@@ -3536,32 +3575,28 @@ async function genererCodeAmour() {
             ),
             {
                 code: resultat.code,
-                expiration: demandeCodeAmour.expiration,
+                expiration,
                 bloque: false
             }
         );
 
-        el("codeAffiche").textContent = resultat.code;
-
-        viderCasesAmour();
+        el("codeAffiche").textContent =
+            resultat.code;
 
         el("statutCode").textContent =
             "Recopie ton code secret ❤️";
 
-    } catch {
+    } catch (error) {
+
         el("statutCode").textContent =
-            "Une erreur est survenue.";
+            "Une erreur est survenue lors de la génération.";
 
     } finally {
+
         verificationCodeAmour = false;
 
-        if (demandeCodeAmour) {
-            if (demandeCodeAmour.expiration > Date.now()) {
-                actualiserTempsCode();
-            } else {
-                el("renouvelerCode").disabled = false;
-            }
-        }
+        actualiserTempsCode();
+
     }
 }
 
