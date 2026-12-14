@@ -1,0 +1,42 @@
+name: "Gardien - Notification hebdomadaire"
+
+on:
+  schedule:
+    - cron: '0 16,17 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notification:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verification de l'heure suisse
+        id: horaire
+        run: |
+          HEURE=$(TZ=Europe/Zurich date +%H)
+
+          if [ "$HEURE" = "18" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "envoyer=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "envoyer=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notification du Gardien
+        if: steps.horaire.outputs.envoyer == 'true'
+        env:
+          GARDIEN_SECRET: ${{ secrets.GARDIEN_SECRET }}
+        run: |
+          REPONSE=$(curl --fail --silent --show-error \
+            --max-time 60 \
+            --request POST \
+            'https://gwefnewhvfdlbmlwgzhg.supabase.co/functions/v1/envoyer-notification' \
+            --header "x-gardien-secret: $GARDIEN_SECRET" \
+            --header 'Content-Type: application/json' \
+            --data '{"type":"gardien_amour"}')
+
+          echo "$REPONSE" | jq -e '.success == true'
+
+          echo "Notification du Gardien envoyee"
