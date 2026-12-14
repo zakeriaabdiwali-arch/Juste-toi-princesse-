@@ -3370,6 +3370,397 @@ document.getElementById("connexion")
 
     </section>
 </div>
+ <script>
+let demandeCodeAmour = null;
+let minuterieCodeAmour = null;
+let verificationCodeAmour = false;
+
+const memoireCodesAmour = new Map();
+
+const casesAmour = Array.from(
+    document.querySelectorAll("#casesCode input")
+);
+
+function cleCodeAmour(type, id) {
+    return `${type}:${id}`;
+}
+
+function viderCasesAmour() {
+    casesAmour.forEach(caseCode => {
+        caseCode.value = "";
+    });
+}
+
+function actualiserBoutonCode() {
+    const code = casesAmour.map(c => c.value).join("");
+
+    el("validerCode").disabled =
+        !demandeCodeAmour ||
+        verificationCodeAmour ||
+        !/^[0-9]{6}$/.test(code) ||
+        Date.now() >= demandeCodeAmour.expiration ||
+        demandeCodeAmour.bloque;
+}
+
+async function appelerCodeAmour(body) {
+    const { data, error } = await db.functions.invoke(
+        "codes-temporaires",
+        { body }
+    );
+
+    if (error) {
+        try {
+            return await error.context.json();
+        } catch {
+            return {
+                erreur: "Connexion au serveur impossible."
+            };
+        }
+    }
+
+    return data || {
+        erreur: "Réponse indisponible."
+    };
+}
+
+function actualiserTempsCode() {
+    if (!demandeCodeAmour) return;
+
+    const secondes = Math.max(
+        0,
+        Math.ceil(
+            (demandeCodeAmour.expiration - Date.now()) / 1000
+        )
+    );
+
+    const minutes = String(
+        Math.floor(secondes / 60)
+    ).padStart(2, "0");
+
+    const reste = String(
+        secondes % 60
+    ).padStart(2, "0");
+
+    el("tempsCode").textContent =
+        `${minutes}:${reste}`;
+
+    el("renouvelerCode").disabled =
+        secondes > 0 || verificationCodeAmour;
+
+    if (secondes === 0) {
+        el("codeAffiche").textContent = "------";
+
+        if (!verificationCodeAmour) {
+            el("statutCode").textContent =
+                "Ton code a expiré. Génère un nouveau code.";
+        }
+    }
+
+    casesAmour.forEach(c => {
+        c.disabled =
+            secondes === 0 ||
+            demandeCodeAmour.bloque ||
+            verificationCodeAmour;
+    });
+
+    actualiserBoutonCode();
+}
+
+async function ouvrirCodeAmour(type, id, apresOuverture) {
+    if (utilisateur?.id !== PRINCESSE) return;
+    if (verificationCodeAmour) return;
+
+    clearInterval(minuterieCodeAmour);
+
+    const cle = cleCodeAmour(type, id);
+    const precedent = memoireCodesAmour.get(cle);
+
+    demandeCodeAmour = {
+        type,
+        id: Number(id),
+        apresOuverture,
+        expiration: 0,
+        bloque: false
+    };
+
+    el("titreCode").textContent =
+        type === "surprise"
+            ? "🎁 Ta surprise privée"
+            : "💌 Ton enveloppe privée";
+
+    el("symboleCode").textContent = "🔐";
+    el("panneauCode").classList.remove("codeReussi");
+
+    el("codeAffiche").textContent = "------";
+    el("statutCode").textContent = "";
+    el("fenetreCode").hidden = false;
+
+    viderCasesAmour();
+
+    if (precedent && precedent.expiration > Date.now()) {
+        demandeCodeAmour.expiration = precedent.expiration;
+        demandeCodeAmour.bloque = precedent.bloque;
+
+        el("codeAffiche").textContent = precedent.code;
+
+        if (precedent.bloque) {
+            el("statutCode").textContent =
+                "Attends l'expiration du code.";
+        }
+
+        actualiserTempsCode();
+    } else {
+        await genererCodeAmour();
+    }
+
+    if (demandeCodeAmour) {
+        minuterieCodeAmour = setInterval(
+            actualiserTempsCode,
+            1000
+        );
+    }
+}
+
+async function genererCodeAmour() {
+    if (!demandeCodeAmour || verificationCodeAmour) return;
+
+    if (Date.now() < demandeCodeAmour.expiration) return;
+
+    verificationCodeAmour = true;
+
+    el("statutCode").textContent =
+        "Ton code secret se prépare...";
+
+    el("renouvelerCode").disabled = true;
+    el("validerCode").disabled = true;
+
+    casesAmour.forEach(c => c.disabled = true);
+
+    try {
+        const resultat = await appelerCodeAmour({
+            action: "generer",
+            type: demandeCodeAmour.type,
+            id: demandeCodeAmour.id
+        });
+
+        if (resultat.deja_ouverte) {
+            await terminerCodeAmour();
+            return;
+        }
+
+        if (!resultat.succes) {
+            el("statutCode").textContent =
+                resultat.erreur || "Génération impossible.";
+            return;
+        }
+
+        demandeCodeAmour.expiration =
+            new Date(resultat.expires_at).getTime();
+
+        demandeCodeAmour.bloque = false;
+
+        memoireCodesAmour.set(
+            cleCodeAmour(
+                demandeCodeAmour.type,
+                demandeCodeAmour.id
+            ),
+            {
+                code: resultat.code,
+                expiration: demandeCodeAmour.expiration,
+                bloque: false
+            }
+        );
+
+        el("codeAffiche").textContent = resultat.code;
+
+        viderCasesAmour();
+
+        el("statutCode").textContent =
+            "Recopie ton code secret ❤️";
+
+    } catch {
+        el("statutCode").textContent =
+            "Une erreur est survenue.";
+
+    } finally {
+        verificationCodeAmour = false;
+
+        if (demandeCodeAmour) {
+            if (demandeCodeAmour.expiration > Date.now()) {
+                actualiserTempsCode();
+            } else {
+                el("renouvelerCode").disabled = false;
+            }
+        }
+    }
+}
+
+async function verifierCodeAmour() {
+    if (!demandeCodeAmour || verificationCodeAmour) return;
+    if (demandeCodeAmour.bloque) return;
+    if (Date.now() >= demandeCodeAmour.expiration) return;
+
+    const code = casesAmour.map(c => c.value).join("");
+
+    if (!/^[0-9]{6}$/.test(code)) return;
+
+    verificationCodeAmour = true;
+
+    el("statutCode").textContent =
+        "Vérification de ton code...";
+
+    actualiserTempsCode();
+
+    try {
+        const resultat = await appelerCodeAmour({
+            action: "verifier",
+            type: demandeCodeAmour.type,
+            id: demandeCodeAmour.id,
+            code
+        });
+
+        if (resultat.succes) {
+            await terminerCodeAmour();
+            return;
+        }
+
+        el("statutCode").textContent =
+            resultat.erreur || "Code incorrect.";
+
+        if (Number.isInteger(resultat.tentatives_restantes)) {
+            el("statutCode").textContent +=
+                ` — ${resultat.tentatives_restantes} tentative(s) restante(s).`;
+
+            if (resultat.tentatives_restantes === 0) {
+                demandeCodeAmour.bloque = true;
+
+                const sauvegarde = memoireCodesAmour.get(
+                    cleCodeAmour(
+                        demandeCodeAmour.type,
+                        demandeCodeAmour.id
+                    )
+                );
+
+                if (sauvegarde) sauvegarde.bloque = true;
+            }
+        }
+
+        viderCasesAmour();
+
+    } catch {
+        el("statutCode").textContent =
+            "Une erreur est survenue.";
+
+    } finally {
+        verificationCodeAmour = false;
+        actualiserTempsCode();
+    }
+}
+
+async function terminerCodeAmour() {
+    if (!demandeCodeAmour) return;
+
+    const action = demandeCodeAmour.apresOuverture;
+
+    memoireCodesAmour.delete(
+        cleCodeAmour(
+            demandeCodeAmour.type,
+            demandeCodeAmour.id
+        )
+    );
+
+    clearInterval(minuterieCodeAmour);
+
+    el("symboleCode").textContent = "❤️";
+    el("codeAffiche").textContent = "♡";
+    el("tempsCode").textContent = "";
+
+    el("statutCode").textContent =
+        "Déverrouillage réussi, ma princesse ❤️";
+
+    el("panneauCode").classList.add("codeReussi");
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 900)
+    );
+
+    fermerCodeAmour(true);
+
+    if (typeof action === "function") {
+        await action();
+    }
+}
+
+function fermerCodeAmour(force = false) {
+    if (verificationCodeAmour && !force) return;
+
+    clearInterval(minuterieCodeAmour);
+
+    el("fenetreCode").hidden = true;
+    el("codeAffiche").textContent = "------";
+
+    demandeCodeAmour = null;
+
+    viderCasesAmour();
+}
+
+casesAmour.forEach((caseCode, index) => {
+
+    caseCode.addEventListener("input", () => {
+        caseCode.value =
+            caseCode.value.replace(/\D/g, "").slice(0, 1);
+
+        if (caseCode.value && index < 5) {
+            casesAmour[index + 1].focus();
+        }
+
+        actualiserBoutonCode();
+    });
+
+    caseCode.addEventListener("keydown", evenement => {
+
+        if (
+            evenement.key === "Backspace" &&
+            !caseCode.value &&
+            index > 0
+        ) {
+            casesAmour[index - 1].focus();
+        }
+
+        if (evenement.key === "Enter") {
+            verifierCodeAmour();
+        }
+    });
+
+    caseCode.addEventListener("paste", evenement => {
+        evenement.preventDefault();
+
+        const chiffres = evenement.clipboardData
+            .getData("text")
+            .replace(/\D/g, "")
+            .slice(0, 6);
+
+        viderCasesAmour();
+
+        chiffres.split("").forEach((chiffre, i) => {
+            casesAmour[i].value = chiffre;
+        });
+
+        casesAmour[
+            Math.min(chiffres.length, 5)
+        ].focus();
+
+        actualiserBoutonCode();
+    });
+});
+
+el("validerCode").onclick = verifierCodeAmour;
+
+el("renouvelerCode").onclick = genererCodeAmour;
+
+el("fermerCode").onclick = () => fermerCodeAmour();
+
+</script>
 </body>
 </html>
 
