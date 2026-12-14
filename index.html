@@ -3840,8 +3840,30 @@ el("activerFaceID").onclick = async function () {
 
     } catch (error) {
 
-        info.textContent =
-            "Activation impossible : " + error.message;
+      
+ if (/previously registered/i.test(error.message || "")) {
+
+            info.textContent =
+                "✅ Ta clé d'accès est déjà enregistrée.";
+
+            info.style.color = "#90EE90";
+
+        } else {
+
+            info.textContent =
+                "Activation impossible : " + error.message;
+
+            info.style.color = "#e8c77b";
+
+        }
+
+    } finally {    
+
+    } finally {
+
+        bouton.disabled = false;
+
+    }
 
     } finally {
 
@@ -4545,7 +4567,6 @@ deconnecter = async function() {
 
 afficherGestionComptePrincesse();
 </script>
- <script>
 <script>
 const listeClesFaceID = document.createElement("div");
 
