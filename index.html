@@ -4563,6 +4563,36 @@ el("securiteFaceID").appendChild(
     verificationCles
 );
 </script>
+ <script>
+const diagnosticPasskeys = document.createElement("div");
+
+diagnosticPasskeys.style.cssText =
+    "color:#e8c77b;font-size:13px;padding:15px;";
+
+const methodesPasskeys = [
+    "registerPasskey",
+    "listPasskeys",
+    "updatePasskey",
+    "deletePasskey"
+];
+
+methodesPasskeys.forEach(nom => {
+
+    const ligne = document.createElement("p");
+
+    ligne.textContent = nom + " : " +
+        (
+            typeof db.auth[nom] === "function"
+            ? "✅ Disponible"
+            : "❌ Indisponible"
+        );
+
+    diagnosticPasskeys.appendChild(ligne);
+
+});
+
+el("securiteFaceID").appendChild(diagnosticPasskeys);
+</script>
 </body>
 </html>
 
