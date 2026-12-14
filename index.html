@@ -3217,6 +3217,159 @@ coeurConnexion.setAttribute("aria-hidden", "true");
 document.getElementById("connexion")
     .prepend(coeurConnexion);
 </script>
+ <style>
+#fenetreCode {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(10, 5, 9, 0.88);
+    backdrop-filter: blur(15px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+#panneauCode {
+    width: 100%;
+    max-width: 390px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(145deg, #391b29, #160e15);
+    border: 1px solid #c9a66b;
+    border-radius: 28px;
+    padding: 25px 18px;
+    box-shadow: 0 15px 70px #00000080;
+}
+
+#symboleCode {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+#codeAffiche {
+    font-size: 32px;
+    letter-spacing: 6px;
+    color: #f0d5a0;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    padding: 15px 5px;
+}
+
+#casesCode {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin: 20px 0;
+}
+
+#casesCode input {
+    width: 100%;
+    min-width: 0;
+    height: 55px;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 25px;
+    font-weight: bold;
+    background: #190e16;
+    border: 1px solid #c9a66b80;
+    border-radius: 12px;
+    color: #f0d5a0;
+}
+
+#casesCode input:focus {
+    outline: 2px solid #e8c98e;
+    box-shadow: 0 0 15px #e8c98e40;
+}
+
+#tempsCode {
+    font-size: 22px;
+    color: #e8c98e;
+    font-variant-numeric: tabular-nums;
+}
+
+#statutCode {
+    font-size: 13px;
+    min-height: 24px;
+    color: #f0d5a0;
+}
+
+#fermerCode {
+    background: transparent;
+    border: 1px solid #c9a66b60;
+    color: #e8c98e;
+    box-shadow: none;
+}
+
+#panneauCode button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+@keyframes ouvertureCodeAmour {
+    0% { transform: scale(0.9); opacity: 0.5; }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#panneauCode.codeReussi {
+    animation: ouvertureCodeAmour 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #panneauCode.codeReussi {
+        animation: none;
+    }
+}
+</style>
+
+<div id="fenetreCode" hidden>
+    <section id="panneauCode"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titreCode">
+
+        <div id="symboleCode">🔐</div>
+
+        <h2 id="titreCode">Un secret pour toi</h2>
+
+        <p>
+            Ma princesse, saisis les six chiffres
+            pour découvrir ce que ton prince
+            t'a préparé.
+        </p>
+
+        <div id="codeAffiche">------</div>
+
+        <div id="tempsCode">05:00</div>
+
+        <div id="casesCode">
+            <input inputmode="numeric" maxlength="1" aria-label="Chiffre 1" autocomplete="off">
+            <input inputmode="numeric" maxlength="1" aria-label="Chiffre 2" autocomplete="off">
+            <input inputmode="numeric" maxlength="1" aria-label="Chiffre 3" autocomplete="off">
+            <input inputmode="numeric" maxlength="1" aria-label="Chiffre 4" autocomplete="off">
+            <input inputmode="numeric" maxlength="1" aria-label="Chiffre 5" autocomplete="off">
+            <input inputmode="numeric" maxlength="1" aria-label="Chiffre 6" autocomplete="off">
+        </div>
+
+        <p id="statutCode" role="status"></p>
+
+        <button id="validerCode" disabled>
+            Déverrouiller ❤️
+        </button>
+
+        <button id="renouvelerCode" disabled>
+            Générer un nouveau code
+        </button>
+
+        <button id="fermerCode">
+            Fermer
+        </button>
+
+    </section>
+</div>
 </body>
 </html>
 
